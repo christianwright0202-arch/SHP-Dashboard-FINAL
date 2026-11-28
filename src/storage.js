@@ -63,6 +63,26 @@ export function modelHasData(m) {
   return false;
 }
 
+// --- stale-save protection ---------------------------------------------------------------
+// On 2026-11-24 a tab holding yesterday's model saved it over the daily Python write. So a save only
+// lands if the record's updated_at is still the one this tab last read or wrote. The check is part of
+// the UPDATE itself: reading first and writing after would leave the same gap open.
+// Every writer must therefore bump updated_at (the Python writer already does).
+let version;              // updated_at this tab is based on; undefined = no record when we loaded
+let stale = false;        // once true, this tab never saves again until reloaded
+let queue = Promise.resolve();
+const synced = new WeakSet(); // model objects that came straight from the database: nothing to save
+
+const now = () => new Date().toISOString();
+const sameVersion = (q, v) => (v === null ? q.is("updated_at", null) : q.eq("updated_at", v));
+const enqueue = (fn) => { const run = queue.then(fn, fn); queue = run.catch(() => {}); return run; };
+
+async function readMain(col) {
+  const { data, error } = await client.from(TABLE).select(`id, updated_at, ${col}`).eq("id", MAIN_ID).maybeSingle();
+  if (error) throw new Error("loadModel failed: " + error.message);
+  return data;
+}
+
 /**
  * Returns the stored model, or null if no record exists yet.
  * THROWS if the database can't be reached — callers must treat that as "unknown", never "empty".
@@ -70,46 +90,72 @@ export function modelHasData(m) {
 export async function loadModel() {
   if (!client) return null; // not configured: browser-only mode
   const col = await detectColumn();
-  const { data, error } = await client.from(TABLE).select(`id, ${col}`).eq("id", MAIN_ID).maybeSingle();
-  if (error) throw new Error("loadModel failed: " + error.message);
+  const data = await readMain(col);
   if (!data) return null; // genuinely no record yet
-  return parse(data[col]);
+  const model = parse(data[col]);
+  version = data.updated_at ?? null;
+  if (model && typeof model === "object") synced.add(model);
+  return model;
 }
 
-/** Save the model. Refuses to wipe good data; keeps a rolling backup first. */
+/** True if someone else has saved since this tab last read or wrote. Queued behind our own saves. */
+export function hasNewerData() {
+  return enqueue(async () => {
+    if (!client || PREVIEW || version === undefined) return false;
+    const { data, error } = await client.from(TABLE).select("updated_at").eq("id", MAIN_ID).maybeSingle();
+    if (error || !data) return false;
+    if ((data.updated_at ?? null) !== version) stale = true;
+    return stale;
+  });
+}
+
+/** Save the model, one save at a time. Refuses to wipe good data or to overwrite newer data. */
 export async function saveModel(model, opts = {}) {
   if (!client) return { ok: false, reason: "not-configured" };
   if (PREVIEW) return { ok: false, reason: "preview-read-only" };
-  let col;
-  try { col = await detectColumn(); } catch (e) { return { ok: false, reason: e.message }; }
+  if (synced.has(model)) return { ok: true, unchanged: true, stale }; // just loaded or restored, not an edit
+  return enqueue(() => doSave(model, opts));
+}
+
+async function doSave(model, opts) {
+  if (stale) return { ok: false, reason: "stale" };
+  let col, current;
+  try { col = await detectColumn(); current = await readMain(col); } catch (e) { return { ok: false, reason: e.message }; }
+
+  if (current && (current.updated_at ?? null) !== version) { stale = true; return { ok: false, reason: "stale" }; }
+  if (!current && version !== undefined) { stale = true; return { ok: false, reason: "stale" }; }
 
   if (!modelHasData(model) && !opts.allowEmpty) {
     let existing = null;
-    try { existing = await loadModel(); } catch { return { ok: false, reason: "guard-load-failed" }; }
+    try { existing = current && parse(current[col]); } catch { return { ok: false, reason: "guard-load-failed" }; }
     if (modelHasData(existing)) {
       console.warn("saveModel BLOCKED: refusing to overwrite existing data with an empty model.");
       return { ok: false, reason: "blocked-empty-overwrite" };
     }
   }
 
-  if (modelHasData(model)) { try { await writeBackup(col); } catch { /* best effort */ } }
+  if (current && modelHasData(model)) { try { await writeBackup(col, current); } catch { /* best effort */ } }
 
-  const row = { id: MAIN_ID };
-  row[col] = JSON.stringify({ ...model, lastUpdated: new Date().toISOString() });
-  const { error } = await client.from(TABLE).upsert(row, { onConflict: "id" });
-  if (error) return { ok: false, reason: error.message };
+  const row = { updated_at: now() };
+  row[col] = JSON.stringify({ ...model, lastUpdated: now() });
+  const res = current
+    ? await sameVersion(client.from(TABLE).update(row).eq("id", MAIN_ID), version).select("updated_at")
+    : await client.from(TABLE).insert({ id: MAIN_ID, ...row }).select("updated_at");
+  // 23505: another tab created the record first
+  if (res.error) { if (res.error.code === "23505") { stale = true; return { ok: false, reason: "stale" }; } return { ok: false, reason: res.error.message }; }
+  if (!res.data || !res.data.length) { stale = true; return { ok: false, reason: "stale" }; }
+  version = res.data[0].updated_at ?? null;
+  pruneBackups().catch(() => {}); // never hold a save open for cleanup
   return { ok: true };
 }
 
-async function writeBackup(col) {
-  const { data } = await client.from(TABLE).select(`id, ${col}`).eq("id", MAIN_ID).maybeSingle();
-  if (!data || data[col] == null) return;
+async function writeBackup(col, data) {
+  if (data[col] == null) return;
   let cur; try { cur = parse(data[col]); } catch { return; }
   if (!modelHasData(cur)) return;
-  const row = { id: "backup-" + new Date().toISOString().replace(/[:.]/g, "-") };
+  const row = { id: "backup-" + now().replace(/[:.]/g, "-") };
   row[col] = JSON.stringify(cur);
   await client.from(TABLE).upsert(row, { onConflict: "id" });
-  await pruneBackups();
 }
 
 export async function listBackups() {
@@ -121,18 +167,27 @@ export async function listBackups() {
 
 async function pruneBackups() {
   const ids = await listBackups();
-  for (const id of ids.slice(MAX_BACKUPS)) { try { await client.from(TABLE).delete().eq("id", id); } catch {} }
+  for (const id of ids.slice(MAX_BACKUPS)) {
+    const { data, error } = await client.from(TABLE).delete().eq("id", id).select("id");
+    if (error || !data || !data.length) return; // deletes are not taking effect; don't send hundreds more
+  }
 }
 
+/** Deliberate replace of the shared record, so it is not subject to the stale check. */
 export async function restoreBackup(id) {
   if (!client) throw new Error("not configured");
   if (PREVIEW) throw new Error("preview is read-only");
-  const col = await detectColumn();
-  const { data, error } = await client.from(TABLE).select(`id, ${col}`).eq("id", id).maybeSingle();
-  if (error || !data) throw new Error("backup not found");
-  const model = parse(data[col]);
-  const row = { id: MAIN_ID }; row[col] = JSON.stringify(model);
-  const up = await client.from(TABLE).upsert(row, { onConflict: "id" });
-  if (up.error) throw new Error(up.error.message);
-  return model;
+  return enqueue(async () => {
+    const col = await detectColumn();
+    const { data, error } = await client.from(TABLE).select(`id, ${col}`).eq("id", id).maybeSingle();
+    if (error || !data) throw new Error("backup not found");
+    const model = parse(data[col]);
+    const row = { id: MAIN_ID, updated_at: now() }; row[col] = JSON.stringify(model);
+    const up = await client.from(TABLE).upsert(row, { onConflict: "id" }).select("updated_at");
+    if (up.error) throw new Error(up.error.message);
+    version = up.data?.[0]?.updated_at ?? row.updated_at;
+    stale = false;
+    if (model && typeof model === "object") synced.add(model);
+    return model;
+  });
 }

@@ -4,7 +4,7 @@ import {
   CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart, Area, AreaChart, ReferenceLine, LabelList,
 } from "recharts";
 import * as XLSX from "xlsx";
-import { loadModel, saveModel, modelHasData, listBackups, restoreBackup } from "./storage";
+import { loadModel, saveModel, hasNewerData, modelHasData, listBackups, restoreBackup } from "./storage";
 import {
   Upload, TrendingUp, TrendingDown, AlertTriangle, Calendar, Sparkles,
   LayoutGrid, Building2, MessageSquare, Send, RefreshCw, Trash2, FileText,
@@ -1243,6 +1243,7 @@ function Dashboard() {
   const [loaded, setLoaded] = useState(false);
   const [page, setPage] = useState("overview");
   const [ingestMsg, setIngestMsg] = useState(null);
+  const [stale, setStale] = useState(null); // { lost } once the shared data is newer than this tab
   const [hfDebug, setHfDebug] = useState(null);
   const [busy, setBusy] = useState(false);
   const [propOverride, setPropOverride] = useState("auto");
@@ -1281,10 +1282,24 @@ function Dashboard() {
     (async () => {
       try {
         const res = await saveModel(model);
+        if (res && res.reason === "stale") setStale({ lost: true });
+        else if (res && res.ok && !res.stale) setStale(null);
         if (res && res.ok === false) console.warn("saveModel did not persist:", res.reason);
       } catch (e) { console.warn("saveModel error:", e); }
     })();
   }, [model, loadState, canEdit]);
+
+  // A tab left open overnight: say so when it is looked at again, before anyone edits old numbers.
+  useEffect(() => {
+    if (loadState !== "ok") return;
+    const check = async () => {
+      if (document.visibilityState !== "visible") return;
+      try { if (await hasNewerData()) setStale((s) => s || { lost: false }); } catch { /* offline: ignore */ }
+    };
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => { window.removeEventListener("focus", check); document.removeEventListener("visibilitychange", check); };
+  }, [loadState]);
 
   useEffect(() => {
     if (!printing) return;
@@ -1563,6 +1578,14 @@ function Dashboard() {
             <div className="ui no-print" style={{ margin: "14px 28px 0", padding: "11px 14px", borderRadius: 10, background: "#fdeeee", border: "1px solid #f2cccc", color: "#8a2020", fontSize: 13, display: "flex", alignItems: "center", gap: 9 }}>
               <AlertTriangle size={16} />
               <span><b>Could not load shared data.</b> Saving is disabled so nothing gets overwritten. Refresh the page — if this keeps happening, check the Supabase connection before uploading anything.</span>
+            </div>
+          )}
+          {stale && (
+            <div className="ui" role="alert" style={{ margin: "12px 28px 0", padding: "10px 14px", borderRadius: 9, fontSize: 13, background: "#fdeeee", color: C.bad, border: "1px solid #f2cccc", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <span>{stale.lost
+                ? "Your last change was not saved: the shared data was updated after you opened this page. Reload, then make the change again."
+                : "Newer data is available. Reload to see it. Changes made on this page will not be saved."}</span>
+              <button className="ui" onClick={() => window.location.reload()} style={{ fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 7, cursor: "pointer", border: "1px solid #f2cccc", background: "#fff", color: C.bad }}>Reload</button>
             </div>
           )}
           {ingestMsg && (
