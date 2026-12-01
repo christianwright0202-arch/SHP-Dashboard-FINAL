@@ -1671,47 +1671,128 @@ const METRIC_DEFS = [
   { id: "revpar", label: "RevPAR", fmt: (v) => v == null ? "—" : fmtMoney(v), icon: <Gauge size={15} /> },
 ];
 
+/* ---------------- CHART TIMELINE (shared month window for every monthly chart) ----------------
+   One window drives all month-axis charts so they stay lined up; it is remembered per browser.
+   Presets are relative to today's month, so they roll forward on their own each month. */
+const TIMELINE_PRESETS = [
+  { id: "pm3", label: "3 back · 3 ahead", from: -3, to: 3 },
+  { id: "last12", label: "Last 12 mo", from: -12, to: -1 },
+  { id: "next12", label: "Next 12 mo", from: 0, to: 11 },
+  { id: "thisYear", label: "This year" },
+  { id: "nextYear", label: "Next year" },
+  { id: "all", label: "All" },
+  { id: "custom", label: "Custom" },
+];
+const TIMELINE_DEFAULT = { preset: "pm3" };
+const TIMELINE_LS = "shp.chartTimeline.v1";
+const addMonthsKey = (k, n) => { const [y, m] = k.split("-").map(Number); const dt = new Date(y, m - 1 + n, 1); return mkey(dt.getFullYear(), dt.getMonth()); };
+const monthKeyRange = (from, to) => { const out = []; if (!from || !to || from > to) return out; for (let k = from; k <= to && out.length < 240; k = addMonthsKey(k, 1)) out.push(k); return out; };
+const shortMonthLabel = (k) => { const [y, m] = k.split("-").map(Number); return `${MONTHS[m - 1]} '${String(y).slice(2)}`; };
+const timelineStore = (() => {
+  let state = TIMELINE_DEFAULT;
+  try { const s = JSON.parse(window.localStorage.getItem(TIMELINE_LS) || "null"); if (s && TIMELINE_PRESETS.some((p) => p.id === s.preset)) state = s; } catch { /* storage unavailable */ }
+  const subs = new Set();
+  return {
+    get: () => state,
+    set: (next) => { state = next; try { window.localStorage.setItem(TIMELINE_LS, JSON.stringify(next)); } catch { /* ignore */ } subs.forEach((f) => f()); },
+    subscribe: (f) => { subs.add(f); return () => subs.delete(f); },
+  };
+})();
+function useTimeline() {
+  const [tl, setTl] = useState(timelineStore.get);
+  useEffect(() => timelineStore.subscribe(() => setTl(timelineStore.get())), []);
+  return [tl, timelineStore.set];
+}
+// Resolve the timeline to concrete month keys. `dataKeys` (sorted "YYYY-MM") bounds "All".
+function resolveTimeline(tl, dataKeys = []) {
+  const now = new Date(); const cur = mkey(now.getFullYear(), now.getMonth()); const y = now.getFullYear();
+  const p = TIMELINE_PRESETS.find((x) => x.id === tl.preset) || TIMELINE_PRESETS[0];
+  let from, to;
+  if (p.id === "thisYear") { from = `${y}-01`; to = `${y}-12`; }
+  else if (p.id === "nextYear") { from = `${y + 1}-01`; to = `${y + 1}-12`; }
+  else if (p.id === "all") { from = dataKeys[0] || cur; to = dataKeys[dataKeys.length - 1] || cur; }
+  else if (p.id === "custom") { from = tl.from || addMonthsKey(cur, -3); to = tl.to || addMonthsKey(cur, 3); if (from > to) [from, to] = [to, from]; }
+  else { from = addMonthsKey(cur, p.from); to = addMonthsKey(cur, p.to); }
+  return { from, to, keys: monthKeyRange(from, to), cur };
+}
+// Compact control shown on each monthly chart. Changing it updates every chart.
+function TimelineControl({ dataKeys = [], accent = C.ink }) {
+  const [tl, setTl] = useTimeline();
+  const r = resolveTimeline(tl, dataKeys);
+  const cur = r.cur;
+  // Month choices: from the earliest data month (or 2 years back) to 2 years ahead.
+  const lo = [dataKeys[0], addMonthsKey(cur, -24)].filter(Boolean).sort()[0];
+  const hi = [dataKeys[dataKeys.length - 1], addMonthsKey(cur, 24)].filter(Boolean).sort().slice(-1)[0];
+  const opts = monthKeyRange(lo, hi);
+  const sel = { fontSize: 12, padding: "4px 6px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" };
+  return (
+    <div className="ui" style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
+      <span style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>Timeline</span>
+      <select aria-label="Chart timeline" value={tl.preset} onChange={(e) => setTl(e.target.value === "custom" ? { preset: "custom", from: r.from, to: r.to } : { preset: e.target.value })} style={sel}>
+        {TIMELINE_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+      </select>
+      {tl.preset === "custom" ? (
+        <>
+          <select aria-label="Timeline from" value={r.from} onChange={(e) => setTl({ preset: "custom", from: e.target.value, to: r.to })} style={sel}>
+            {opts.map((k) => <option key={k} value={k}>{shortMonthLabel(k)}</option>)}
+          </select>
+          <span style={{ fontSize: 12, color: C.muted }}>to</span>
+          <select aria-label="Timeline to" value={r.to} onChange={(e) => setTl({ preset: "custom", from: r.from, to: e.target.value })} style={sel}>
+            {opts.map((k) => <option key={k} value={k}>{shortMonthLabel(k)}</option>)}
+          </select>
+        </>
+      ) : <span style={{ fontSize: 11.5, color: C.muted }}>{shortMonthLabel(r.from)} – {shortMonthLabel(r.to)}</span>}
+      {tl.preset !== TIMELINE_DEFAULT.preset && <button onClick={() => setTl(TIMELINE_DEFAULT)} style={{ fontSize: 11.5, padding: "3px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: accent, cursor: "pointer", fontWeight: 600 }}>Reset</button>}
+    </div>
+  );
+}
+
 function RevenueChart({ d, metric = "revenue" }) {
   const [showOcc, setShowOcc] = useState(false);
+  const [tl] = useTimeline();
   const mDef = METRIC_DEFS.find((x) => x.id === metric) || METRIC_DEFS[0];
   const isPct = metric === "occ";
   const fmtV = (v) => v == null ? "—" : (isPct ? fmtPct(v) : fmtMoney(v));
   const mode = d.meta.compareMode || (d.priorY != null ? "yoy" : "mom");
-  const now = new Date();
-  // "Current year" = today's year when the property has any data for it; only
-  // fall back to the latest data year when it has none. Forward-booking months
-  // (e.g. Jan/Feb next year) must not promote the whole chart a year ahead.
-  const thisY = now.getFullYear();
-  const cur = (d.byYear && d.byYear[thisY]) ? thisY : d.curY;
-  const prior = cur != null ? cur - 1 : null;
-  const curMonths = (cur != null && d.byYear?.[cur]) ? d.byYear[cur] : {};
-  const priorMonths = (mode === "yoy" && prior != null && d.byYear?.[prior]) ? d.byYear[prior] : {};
-  // months that actually have data this year
-  const idxs = MONTHS.map((_, i) => i).filter((i) => curMonths[i] || priorMonths[i]);
-  if (!idxs.length) return <Empty text="Revenue by month appears once a monthly or RevPAR report is loaded." />;
-  const defIdx = idxs.includes(now.getMonth()) ? now.getMonth() : idxs[idxs.length - 1];
-  const [focus, setFocus] = useState(defIdx);
-  useEffect(() => { setFocus(defIdx); }, [defIdx]);
-
-  const data = idxs.map((i) => ({
-    month: MONTHS[i],
-    cur: curMonths[i]?.[metric] ?? null,
-    prior: priorMonths[i]?.[metric] ?? null,
-    occ: curMonths[i]?.occ ?? null,
-  }));
-  // headline comparison for the focused month
-  const fCur = curMonths[focus]?.[metric] ?? null;
-  let cmpVal, cmpLabel;
-  if (mode === "yoy") { cmpVal = priorMonths[focus]?.[metric] ?? null; cmpLabel = `${MONTHS[focus]} ${prior}`; }
-  else { const p = curMonths[focus - 1]?.[metric] ?? null; cmpVal = p; cmpLabel = focus > 0 ? `${MONTHS[focus - 1]} ${cur}` : "prev mo"; }
-  const dl = (cmpVal != null && cmpVal > 0 && fCur != null) ? (fCur - cmpVal) / cmpVal : null;
+  // Months come from the shared chart timeline (default: 3 months back, current, 3 ahead),
+  // so the chart can run across a year boundary into forward bookings.
+  const byKey = {};
+  (d.series || []).forEach((s) => { byKey[s.key] = s; });
+  const dataKeys = Object.keys(byKey).filter((k) => (byKey[k].revenue || 0) > 0 || (byKey[k].nights || 0) > 0).sort();
+  const win = resolveTimeline(tl, dataKeys);
+  const curKey = win.cur;
+  const keys = win.keys;
+  const lyKey = (k) => addMonthsKey(k, -12);
+  const val = (k) => byKey[k]?.[metric] ?? null;
+  const defFocus = keys.includes(curKey) ? curKey : (keys.filter((k) => byKey[k]).slice(-1)[0] || keys[keys.length - 1]);
+  const [focus, setFocus] = useState(defFocus);
+  useEffect(() => { setFocus(defFocus); }, [defFocus]);
   const accent = d.meta.color;
+  if (!dataKeys.length) return <Empty text="Revenue by month appears once a monthly or RevPAR report is loaded." />;
+
+  const data = keys.map((k) => ({
+    key: k,
+    month: shortMonthLabel(k),
+    cur: val(k),
+    prior: mode === "yoy" ? val(lyKey(k)) : null,
+    occ: byKey[k]?.occ ?? null,
+    future: k > curKey,
+  }));
+  const fKey = keys.includes(focus) ? focus : defFocus;
+  // headline comparison for the focused month
+  const fCur = val(fKey);
+  let cmpVal, cmpLabel;
+  if (mode === "yoy") { cmpVal = val(lyKey(fKey)); cmpLabel = shortMonthLabel(lyKey(fKey)); }
+  else { const pk = addMonthsKey(fKey, -1); cmpVal = val(pk); cmpLabel = shortMonthLabel(pk); }
+  const dl = (cmpVal != null && cmpVal > 0 && fCur != null) ? (fCur - cmpVal) / cmpVal : null;
+  const hasFuture = data.some((r) => r.future && r.cur != null);
 
   return (
     <div>
+      <TimelineControl dataKeys={dataKeys} accent={accent} />
       <div className="ui" style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, flexWrap: "wrap" }}>
-        <select value={focus} onChange={(e) => setFocus(+e.target.value)} style={{ fontSize: 12.5, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
-          {idxs.slice().reverse().map((i) => <option key={i} value={i}>{MONTHS[i]} {cur}{i === now.getMonth() ? " (current)" : ""}</option>)}
+        <select value={fKey} onChange={(e) => setFocus(e.target.value)} style={{ fontSize: 12.5, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
+          {keys.slice().reverse().map((k) => <option key={k} value={k}>{shortMonthLabel(k)}{k === curKey ? " (current)" : k > curKey ? " (on the books)" : ""}</option>)}
         </select>
         <span style={{ fontSize: 13 }}>
           <b>{fmtV(fCur)}</b>
@@ -1725,13 +1806,15 @@ function RevenueChart({ d, metric = "revenue" }) {
       <ResponsiveContainer width="100%" height={260}>
         <ComposedChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
-          <XAxis dataKey="month" height={42} interval={0} tick={<ValueTick data={data} valueKey="cur" metric={metric} />} axisLine={false} tickLine={false} />
+          <XAxis dataKey="month" height={42} interval={data.length > 13 ? "preserveStartEnd" : 0} tick={<ValueTick data={data} valueKey="cur" metric={metric} />} axisLine={false} tickLine={false} />
           <YAxis yAxisId="rev" domain={isPct ? [0, 1] : undefined} tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => isPct ? (v * 100).toFixed(0) + "%" : (metric === "revenue" ? "$" + (v / 1000).toFixed(0) + "k" : "$" + Math.round(v))} />
           {showOcc && <YAxis yAxisId="occ" orientation="right" domain={[0, 1]} tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => (v * 100).toFixed(0) + "%"} />}
           <Tooltip formatter={(v, name) => name === "Occupancy" ? fmtPct(v) : fmtV(v)} contentStyle={{ borderRadius: 10, border: `1px solid ${C.border}`, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          {mode === "yoy" && <Bar yAxisId="rev" dataKey="prior" fill="#c9d0da" radius={[4, 4, 0, 0]} name={`${prior}`} />}
-          <Bar yAxisId="rev" dataKey="cur" fill={accent} radius={[4, 4, 0, 0]} name={`${cur}`} />
+          {mode === "yoy" && <Bar yAxisId="rev" dataKey="prior" fill="#c9d0da" radius={[4, 4, 0, 0]} name="Same month last year" />}
+          <Bar yAxisId="rev" dataKey="cur" fill={accent} radius={[4, 4, 0, 0]} name={hasFuture ? `${mDef.label} (lighter = on the books)` : mDef.label}>
+            {data.map((r) => <Cell key={r.key} fill={accent} fillOpacity={r.future ? 0.5 : 1} />)}
+          </Bar>
           {metric === "revenue" && d.goal ? <ReferenceLine yAxisId="rev" y={d.goal} stroke={C.sub} strokeDasharray="5 4" strokeWidth={1.2} label={{ value: `Goal ${fmtBarLabel("revenue", d.goal)}`, position: "insideTopRight", fontSize: 10, fill: C.sub }} /> : null}
           {showOcc && <ReferenceLine yAxisId="occ" y={0.7} stroke={C.bad} strokeDasharray="5 4" strokeWidth={1.5} label={{ value: "70% goal", position: "insideTopRight", fontSize: 10, fill: C.bad }} />}
           {showOcc && <Line yAxisId="occ" type="monotone" dataKey="occ" name="Occupancy" stroke={C.ink} strokeWidth={2.5} dot={{ r: 2.5, fill: C.ink }} connectNulls />}
@@ -1821,11 +1904,19 @@ function OtaChart({ d }) {
     </div>
   );
 }
-function TrendChart({ series, dataKey, color, fmt }) {
+function TrendChart({ series, dataKey, color, fmt, control = true }) {
+  const [tl] = useTimeline();
   if (!series?.length) return <Empty text="No monthly series yet." />;
+  const dataKeys = series.filter((s) => (s.revenue || 0) > 0 || (s.nights || 0) > 0).map((s) => s.key).sort();
+  const win = resolveTimeline(tl, dataKeys);
+  const inWin = new Set(win.keys);
+  const shown = series.filter((s) => inWin.has(s.key));
   return (
+    <>
+    {control && <TimelineControl dataKeys={dataKeys} accent={color} />}
+    {!shown.length ? <Empty text="No months in this timeline — change it above." /> : (
     <ResponsiveContainer width="100%" height={220}>
-      <AreaChart data={series} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+      <AreaChart data={shown} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
         <defs><linearGradient id={"g" + dataKey + color} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity={0.25} /><stop offset="100%" stopColor={color} stopOpacity={0} />
         </linearGradient></defs>
@@ -1836,6 +1927,8 @@ function TrendChart({ series, dataKey, color, fmt }) {
         <Area type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2.4} fill={`url(#g${dataKey}${color})`} />
       </AreaChart>
     </ResponsiveContainer>
+    )}
+    </>
   );
 }
 function Empty({ text }) { return <div className="ui" style={{ color: C.faint, fontSize: 13, padding: "30px 6px", textAlign: "center" }}>{text}</div>; }
@@ -2274,6 +2367,7 @@ function Leaderboard({ derived }) {
 /* ---------------- CHANNEL OVER TIME + NET-OF-FEE ---------------- */
 function ChannelOverTime({ derived }) {
   const [net, setNet] = useState(false);
+  const [tl] = useTimeline();
   const monthly = {};
   derived.forEach((d) => {
     Object.entries(d.otaByMonth || {}).forEach(([m, chans]) => {
@@ -2281,15 +2375,18 @@ function ChannelOverTime({ derived }) {
       Object.entries(chans).forEach(([c, v]) => { row[c] = (row[c] || 0) + (net ? v * (1 - (CHANNEL_FEES[c] ?? 0.12)) : v); });
     });
   });
-  const months = Object.keys(monthly).sort();
-  const data = months.map((m) => { const [y, mo] = m.split("-").map(Number); return { label: `${MONTHS[mo - 1]} '${String(y).slice(2)}`, ...monthly[m] }; });
+  const allMonths = Object.keys(monthly).filter((m) => !m.endsWith("-00")).sort();
+  const inWin = new Set(resolveTimeline(tl, allMonths).keys);
+  const months = allMonths.filter((m) => inWin.has(m));
+  const data = months.map((m) => ({ label: shortMonthLabel(m), ...monthly[m] }));
   const present = STANDARD_CHANNELS.filter((c) => data.some((d) => d[c]));
   return (
     <Panel title="Channel contribution over time" right={
       <button className="ui" onClick={() => setNet(!net)} style={{ fontSize: 12, padding: "5px 11px", borderRadius: 7, border: `1px solid ${C.border}`, background: net ? "#14274d" : "#fff", color: net ? "#fff" : C.sub, cursor: "pointer", fontWeight: 600 }}>
         {net ? "Net of fees" : "Gross"}
       </button>}>
-      {!data.length ? <Empty text="Load channel-level data (your Channel Production export) to see this." /> : (
+      {allMonths.length > 0 && <TimelineControl dataKeys={allMonths} />}
+      {!allMonths.length ? <Empty text="Load channel-level data (your Channel Production export) to see this." /> : !data.length ? <Empty text="No channel data in this timeline — change it above." /> : (
         <ResponsiveContainer width="100%" height={250}>
           <AreaChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
@@ -2597,21 +2694,24 @@ function UnitBreakdown({ d, period }) {
 function UnitTrendPanel({ d }) {
   const byUnit = d.raw?.byUnit;
   const [unit, setUnit] = useState("all");
+  const [tl] = useTimeline();
   if (!byUnit) return null;
   const roster = (d.__model?.roster && d.__model.roster[d.pid]) || DEFAULT_ROSTER[d.pid] || { units: [] };
   const todayISO = new Date().toISOString().slice(0, 10);
   const liveUnits = (roster.units || []).filter((u) => (!u.end || u.end >= todayISO) && byUnit[u.name]).map((u) => u.name);
-  const data = (unit !== "all" && byUnit[unit])
-    ? Object.keys(byUnit[unit]).filter((k) => !k.endsWith("-00")).sort().map((k) => { const [y, m] = k.split("-").map(Number); return { label: `${MONTHS[m - 1]} '${String(y).slice(2)}`, revenue: byUnit[unit][k].revenue || 0, nights: byUnit[unit][k].nights || 0 }; })
-    : [];
+  const unitKeys = (unit !== "all" && byUnit[unit]) ? Object.keys(byUnit[unit]).filter((k) => !k.endsWith("-00")).sort() : [];
+  const inWin = new Set(resolveTimeline(tl, unitKeys).keys);
+  const data = unitKeys.filter((k) => inWin.has(k)).map((k) => ({ label: shortMonthLabel(k), revenue: byUnit[unit][k].revenue || 0, nights: byUnit[unit][k].nights || 0 }));
   return (
     <Panel title="Per-unit revenue & nights" right={
       <select value={unit} onChange={(e) => setUnit(e.target.value)} style={{ fontSize: 12.5, fontWeight: 600, padding: "5px 8px", borderRadius: 7, cursor: "pointer", border: `1px solid ${unit !== "all" ? d.meta.color : C.border}`, background: "#fff", color: unit !== "all" ? d.meta.color : C.sub }}>
         <option value="all">All units</option>
         {liveUnits.map((n) => <option key={n} value={n}>{n}</option>)}
       </select>}>
+      {unit !== "all" && unitKeys.length > 0 && <TimelineControl dataKeys={unitKeys} accent={d.meta.color} />}
       {unit === "all" ? <Empty text="Select a unit to see its monthly revenue and nights." />
-        : !data.length ? <Empty text="No monthly data for this unit." />
+        : !unitKeys.length ? <Empty text="No monthly data for this unit." />
+        : !data.length ? <Empty text="No months for this unit in this timeline — change it above." />
         : (
           <ResponsiveContainer width="100%" height={260}>
             <ComposedChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
@@ -2666,9 +2766,9 @@ function PropertyPage({ pid, model, setModel }) {
         <Panel title="OTA channel mix"><OtaChart d={d} /></Panel>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginTop: 16 }}>
-        <Panel title="Occupancy trend"><TrendChart series={d.series} dataKey="occ" color={meta.color} fmt={(v) => (v * 100).toFixed(0) + "%"} /></Panel>
-        <Panel title="ADR trend"><TrendChart series={d.series} dataKey="adr" color={meta.color} fmt={(v) => "$" + v.toFixed(0)} /></Panel>
-        <Panel title="RevPAR trend"><TrendChart series={d.series} dataKey="revpar" color={meta.color} fmt={(v) => "$" + v.toFixed(0)} /></Panel>
+        <Panel title="Occupancy trend"><TrendChart control={false} series={d.series} dataKey="occ" color={meta.color} fmt={(v) => (v * 100).toFixed(0) + "%"} /></Panel>
+        <Panel title="ADR trend"><TrendChart control={false} series={d.series} dataKey="adr" color={meta.color} fmt={(v) => "$" + v.toFixed(0)} /></Panel>
+        <Panel title="RevPAR trend"><TrendChart control={false} series={d.series} dataKey="revpar" color={meta.color} fmt={(v) => "$" + v.toFixed(0)} /></Panel>
       </div>
       <div style={{ marginTop: 16 }}><HealthBoard derived={[d]} goto={() => {}} title="Property health" /></div>
       <div style={{ marginTop: 16 }}><PickupPanel d={d} /></div>
