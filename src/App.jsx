@@ -1408,10 +1408,10 @@ function Dashboard() {
   const hasData = Object.keys(model.properties).length > 0;
 
   return (
-    <div style={{ background: C.bg, minHeight: "100vh", color: C.ink, fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+    <div style={{ background: C.bg, minHeight: "100vh", color: C.ink, fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
       <style>{`
         *{box-sizing:border-box}
-        .ui{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+        .ui{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
         .navbtn{transition:all .15s}
         ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:${C.borderStrong};border-radius:6px}
       `}</style>
@@ -1785,7 +1785,6 @@ function RevenueChart({ d, metric = "revenue" }) {
   if (mode === "yoy") { cmpVal = val(lyKey(fKey)); cmpLabel = shortMonthLabel(lyKey(fKey)); }
   else { const pk = addMonthsKey(fKey, -1); cmpVal = val(pk); cmpLabel = shortMonthLabel(pk); }
   const dl = (cmpVal != null && cmpVal > 0 && fCur != null) ? (fCur - cmpVal) / cmpVal : null;
-  const hasFuture = data.some((r) => r.future && r.cur != null);
 
   return (
     <div>
@@ -1811,10 +1810,8 @@ function RevenueChart({ d, metric = "revenue" }) {
           {showOcc && <YAxis yAxisId="occ" orientation="right" domain={[0, 1]} tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => (v * 100).toFixed(0) + "%"} />}
           <Tooltip formatter={(v, name) => name === "Occupancy" ? fmtPct(v) : fmtV(v)} contentStyle={{ borderRadius: 10, border: `1px solid ${C.border}`, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          {mode === "yoy" && <Bar yAxisId="rev" dataKey="prior" fill="#c9d0da" radius={[4, 4, 0, 0]} name="Same month last year" />}
-          <Bar yAxisId="rev" dataKey="cur" fill={accent} radius={[4, 4, 0, 0]} name={hasFuture ? `${mDef.label} (lighter = on the books)` : mDef.label}>
-            {data.map((r) => <Cell key={r.key} fill={accent} fillOpacity={r.future ? 0.5 : 1} />)}
-          </Bar>
+          {mode === "yoy" && <Bar yAxisId="rev" dataKey="prior" fill="#7b8494" radius={[4, 4, 0, 0]} name="Same month last year" />}
+          <Bar yAxisId="rev" dataKey="cur" fill={accent} radius={[4, 4, 0, 0]} name={mDef.label} />
           {metric === "revenue" && d.goal ? <ReferenceLine yAxisId="rev" y={d.goal} stroke={C.sub} strokeDasharray="5 4" strokeWidth={1.2} label={{ value: `Goal ${fmtBarLabel("revenue", d.goal)}`, position: "insideTopRight", fontSize: 10, fill: C.sub }} /> : null}
           {showOcc && <ReferenceLine yAxisId="occ" y={0.7} stroke={C.bad} strokeDasharray="5 4" strokeWidth={1.5} label={{ value: "70% goal", position: "insideTopRight", fontSize: 10, fill: C.bad }} />}
           {showOcc && <Line yAxisId="occ" type="monotone" dataKey="occ" name="Occupancy" stroke={C.ink} strokeWidth={2.5} dot={{ r: 2.5, fill: C.ink }} connectNulls />}
@@ -2113,7 +2110,7 @@ function PropertyBars({ derived, ctl, accent }) {
             <Tooltip formatter={(v) => v == null ? "—" : (isPct ? fmtPct(v) : fmtMoney(v))} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
             {(showPY || showPM) && <Legend wrapperStyle={{ fontSize: 12 }} />}
             <Bar dataKey="cur" radius={[6, 6, 0, 0]} name={mDef.label}>{data.map((c) => <Cell key={c.name} fill={c.color} />)}</Bar>
-            {showPY && <Bar dataKey="prevYear" fill="#c9d0da" radius={[6, 6, 0, 0]} name="Last year" />}
+            {showPY && <Bar dataKey="prevYear" fill="#7b8494" radius={[6, 6, 0, 0]} name="Last year" />}
             {showPM && <Bar dataKey="prevMonth" fill="#b8c0cc" radius={[6, 6, 0, 0]} name="Last month" />}
           </BarChart>
         </ResponsiveContainer>
@@ -2285,7 +2282,7 @@ function PacePanel({ derived, title }) {
           <YAxis tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={{ borderRadius: 10, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="Last year (STLY)" fill="#c9d0da" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="Last year (STLY)" fill="#7b8494" radius={[4, 4, 0, 0]} />
           <Bar dataKey="This year" fill={C.slate} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
@@ -4269,7 +4266,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#edeef0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Helvetica Neue',Helvetica,Arial,sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#edeef0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Inter',system-ui,-apple-system,'Segoe UI',sans-serif" }}>
       <div style={{ background: "#fff", border: "1px solid #e2e5e9", borderRadius: 16, padding: 36, width: 360, boxShadow: "0 8px 30px rgba(20,30,50,.08)" }}>
         <div style={{ fontSize: 11, letterSpacing: 3, color: "#8ea0b8", fontWeight: 700 }}>SIDECAR HOSPITALITY</div>
         <div style={{ fontFamily: "Georgia, serif", fontSize: 24, fontWeight: 700, color: "#1b2330", marginTop: 4, marginBottom: 18 }}>SHP Reporting Dashboard</div>
