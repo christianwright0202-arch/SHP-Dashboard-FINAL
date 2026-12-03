@@ -37,16 +37,16 @@ const REGIONS = [
 ];
 const PROPERTIES = [
   // Fort Worth
-  { id: "soma", name: "Hotel SOMA", short: "SOMA", color: "#d4801f", location: "Fort Worth", units: 35, market: "fortworth", goal: 175000, match: /soma/i, compareMode: "mom" },
+  { id: "soma", name: "Hotel SOMA", short: "SOMA", color: "#e07b1f", location: "Fort Worth", units: 35, market: "fortworth", goal: 175000, match: /soma/i, compareMode: "mom" },
   { id: "kress", name: "Kress", short: "Kress", color: "#4a93cc", location: "Fort Worth", units: 9, market: "fortworth", goal: 45000, match: /kress/i, compareMode: "yoy" },
   { id: "harley", name: "Harley", short: "Harley", color: "#7a5bb5", location: "Fort Worth", units: 3, market: "fortworth", goal: 30000, match: /harley/i, compareMode: "yoy" },
   // Arlington
-  { id: "rambler", name: "The Rambler Inn", short: "Rambler", color: "#1f8a9a", location: "Arlington", units: 24, market: "arlington", goal: 100000, match: /rambler/i, compareMode: "yoy" },
+  { id: "rambler", name: "The Rambler Inn", short: "Rambler", color: "#cf3a3a", location: "Arlington", units: 24, market: "arlington", goal: 100000, match: /rambler/i, compareMode: "yoy" },
   { id: "ryan", name: "The Ryan", short: "Ryan", color: "#3a5a92", location: "Arlington", units: 14, market: "arlington", goal: 60000, match: /(ballpark|ryan)/i, compareMode: "yoy" },
-  { id: "woodbrook", name: "Woodbrook", short: "Woodbrook", color: "#a0527f", location: "Arlington", units: 1, market: "arlington", goal: 8000, match: /woodbrook/i, compareMode: "mom", group: "khorrami" },
+  { id: "woodbrook", name: "Woodbrook", short: "Woodbrook", color: "#1f8a9a", location: "Arlington", units: 1, market: "arlington", goal: 8000, match: /woodbrook/i, compareMode: "mom", group: "khorrami" },
   { id: "rogers", name: "Rogers", short: "Rogers", color: "#8c6d4f", location: "Arlington", units: 2, market: "arlington", goal: 16000, match: /rogers/i, compareMode: "mom", group: "khorrami" },
   // Northeast: 3 of 4 townhomes live (706B pending). At 706B launch: units 3→4, goal 15000→20000.
-  { id: "northeast", name: "Northeast", short: "Northeast", color: "#a38b2c", location: "Arlington", units: 3, market: "arlington", goal: 15000, match: /northeast/i, compareMode: "mom", group: "khorrami" },
+  { id: "northeast", name: "Northeast", short: "Northeast", color: "#a0527f", location: "Arlington", units: 3, market: "arlington", goal: 15000, match: /northeast/i, compareMode: "mom", group: "khorrami" },
 ];
 // Khorrami = combined Woodbrook + Rogers view (shown as one Arlington tab with an All/Woodbrook/Rogers toggle)
 const KHORRAMI = { id: "khorrami", name: "Khorrami", short: "Khorrami", color: "#6a4c7d", location: "Arlington", market: "arlington", members: ["woodbrook", "rogers", "northeast"], units: 6, compareMode: "mom" };
@@ -1615,7 +1615,7 @@ function NavItem({ icon, label, active, onClick, color, dot, notify }) {
 /* ---------------- KPI cards ---------------- */
 function KpiRow({ k, accent }) {
   const cards = [
-    { label: "Current Month Revenue", sub: k.currentMonthCompareVal != null ? `${k.currentMonthLabel} · ${k.currentMonthCompareLabel} ${fmtMoney(k.currentMonthCompareVal)}` : k.currentMonthLabel, icon: <DollarSign size={15} />, val: fmtMoney(k.currentMonthRevenue), dl: k.currentMonthDelta, dlLabel: k.currentMonthDeltaLabel, neutral: true },
+    { label: "Current Month Revenue", sub: k.currentMonthCompareVal != null ? `${k.currentMonthLabel} · ${k.currentMonthCompareLabel} ${fmtMoney(k.currentMonthCompareVal)}` : k.currentMonthLabel, icon: <DollarSign size={15} />, val: fmtMoney(k.currentMonthRevenue), dl: k.currentMonthDelta, dlLabel: k.currentMonthDeltaLabel },
     { label: "YTD Revenue", sub: k.ytdLabel, icon: <Calendar size={15} />, val: fmtMoney(k.ytdRevenue), dl: k.ytdDelta, dlLabel: "YoY" },
     { label: "Occupancy", sub: k.metricLabel, icon: <Percent size={15} />, val: fmtPct(k.occ), dl: k.occDelta, dlLabel: "MoM" },
     { label: "ADR", sub: k.metricLabel, icon: <BedDouble size={15} />, val: fmtMoney(k.adr), dl: k.adrDelta, dlLabel: "MoM" },
@@ -1631,8 +1631,8 @@ function KpiRow({ k, accent }) {
           <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 26, fontWeight: 700, marginTop: 7, color: C.ink }}>{c.val}</div>
           <div className="ui" style={{ fontSize: 11, color: C.faint, marginTop: 2 }}>{c.sub}</div>
           {c.dl != null && (
-            <div className="ui" style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: c.neutral ? C.sub : (c.dl >= 0 ? C.good : C.bad), display: "flex", alignItems: "center", gap: 4 }}>
-              {c.dl >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {(c.dl * 100).toFixed(1)}% {c.dlLabel}{c.neutral ? " · in progress" : ""}
+            <div className="ui" style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: c.dl >= 0 ? C.good : C.bad, display: "flex", alignItems: "center", gap: 4 }}>
+              {c.dl >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {(c.dl * 100).toFixed(1)}% {c.dlLabel}
             </div>
           )}
         </div>
@@ -1794,7 +1794,7 @@ function RevenueChart({ d, metric = "revenue" }) {
         <span style={{ fontSize: 13 }}>
           <b>{fmtV(fCur)}</b>
           <span style={{ color: C.muted }}> vs {cmpLabel} {fmtV(cmpVal)}</span>
-          {dl != null && <b style={{ marginLeft: 6, color: fKey >= curKey ? C.sub : (dl >= 0 ? C.good : C.bad) }}>{dl >= 0 ? "+" : ""}{(dl * 100).toFixed(0)}% {mode === "yoy" ? "YoY" : "MoM"}</b>}
+          {dl != null && <b style={{ marginLeft: 6, color: dl >= 0 ? C.good : C.bad }}>{dl >= 0 ? "+" : ""}{(dl * 100).toFixed(0)}% {mode === "yoy" ? "YoY" : "MoM"}</b>}
         </span>
         {!isPct && <button onClick={() => setShowOcc((s) => !s)} style={{ marginLeft: "auto", fontSize: 12, fontWeight: 600, padding: "5px 11px", borderRadius: 7, cursor: "pointer", border: `1px solid ${showOcc ? accent : C.border}`, background: showOcc ? accent : "#fff", color: showOcc ? "#fff" : C.sub }}>
           {showOcc ? "Hide occupancy" : "Show occupancy"}
@@ -2000,10 +2000,6 @@ function MetricsSquares({ d, accent, ctl }) {
     return { dl, vsText, kind: useYoy ? "YoY" : "MoM" };
   };
 
-  // The current/future month is still filling in, so comparing it with a finished month
-  // isn't like-for-like. Show those deltas in neutral grey instead of red/green.
-  const inProgress = period === "mtd" || (selMonth && selMonth >= curKey);
-  const neutralDelta = (mid) => inProgress && mid !== "adr";
 
   const pill = (oncl, on, label, key) => (
     <button key={key} onClick={oncl} style={{ fontSize: 12, fontWeight: 600, padding: "5px 10px", borderRadius: 7, cursor: "pointer", border: `1px solid ${on ? accent : C.border}`, background: on ? accent : "#fff", color: on ? "#fff" : C.sub }}>{label}</button>
@@ -2065,9 +2061,8 @@ function MetricsSquares({ d, accent, ctl }) {
                 st.value == null && <div className="ui" style={{ fontSize: 11, color: C.faint, marginTop: 4 }}>not available for this period</div>
               ) : (
                 <div className="ui" style={{ fontSize: 12, marginTop: 4 }}>
-                  {c.dl != null ? <span style={{ color: neutralDelta(m.id) ? C.sub : (c.dl >= 0 ? C.good : C.bad), fontWeight: 700 }}>{c.dl >= 0 ? "▲" : "▼"} {Math.abs(c.dl * 100).toFixed(1)}% {c.kind}</span> : <span style={{ color: C.faint }}>— {c.kind}</span>}
+                  {c.dl != null ? <span style={{ color: c.dl >= 0 ? C.good : C.bad, fontWeight: 700 }}>{c.dl >= 0 ? "▲" : "▼"} {Math.abs(c.dl * 100).toFixed(1)}% {c.kind}</span> : <span style={{ color: C.faint }}>— {c.kind}</span>}
                   <span style={{ color: C.muted }}> · {c.vsText}</span>
-                  {c.dl != null && neutralDelta(m.id) && <div style={{ color: C.faint, fontSize: 11, marginTop: 2 }}>Month still in progress</div>}
                 </div>
               )}
             </button>
