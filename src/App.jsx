@@ -1413,6 +1413,7 @@ function Dashboard() {
         *{box-sizing:border-box}
         .ui{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
         .navbtn{transition:all .15s}
+        .recharts-tooltip-wrapper, .recharts-tooltip-wrapper *{font-weight:700 !important}
         ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:${C.borderStrong};border-radius:6px}
       `}</style>
 
