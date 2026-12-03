@@ -18,7 +18,8 @@ import {
 const C = {
   bg: "#edeef0",
   panel: "#ffffff",
-  border: "#e2e5e9",
+  border: "#e6e8ec",
+  shadow: "0 1px 2px rgba(16,24,40,.04)",
   borderStrong: "#d3d7dd",
   ink: "#14274d",
   sub: "#566273",
@@ -36,19 +37,19 @@ const REGIONS = [
 ];
 const PROPERTIES = [
   // Fort Worth
-  { id: "soma", name: "Hotel SOMA", short: "SOMA", color: "#e07b1f", location: "Fort Worth", units: 35, market: "fortworth", goal: 175000, match: /soma/i, compareMode: "mom" },
-  { id: "kress", name: "Kress", short: "Kress", color: "#1f7a4d", location: "Fort Worth", units: 9, market: "fortworth", goal: 45000, match: /kress/i, compareMode: "yoy" },
-  { id: "harley", name: "Harley", short: "Harley", color: "#6a3da8", location: "Fort Worth", units: 3, market: "fortworth", goal: 30000, match: /harley/i, compareMode: "yoy" },
+  { id: "soma", name: "Hotel SOMA", short: "SOMA", color: "#d4801f", location: "Fort Worth", units: 35, market: "fortworth", goal: 175000, match: /soma/i, compareMode: "mom" },
+  { id: "kress", name: "Kress", short: "Kress", color: "#4a93cc", location: "Fort Worth", units: 9, market: "fortworth", goal: 45000, match: /kress/i, compareMode: "yoy" },
+  { id: "harley", name: "Harley", short: "Harley", color: "#7a5bb5", location: "Fort Worth", units: 3, market: "fortworth", goal: 30000, match: /harley/i, compareMode: "yoy" },
   // Arlington
-  { id: "rambler", name: "The Rambler Inn", short: "Rambler", color: "#cf3a3a", location: "Arlington", units: 24, market: "arlington", goal: 100000, match: /rambler/i, compareMode: "yoy" },
-  { id: "ryan", name: "The Ryan", short: "Ryan", color: "#173a63", location: "Arlington", units: 14, market: "arlington", goal: 60000, match: /(ballpark|ryan)/i, compareMode: "yoy" },
-  { id: "woodbrook", name: "Woodbrook", short: "Woodbrook", color: "#138a8a", location: "Arlington", units: 1, market: "arlington", goal: 8000, match: /woodbrook/i, compareMode: "mom", group: "khorrami" },
-  { id: "rogers", name: "Rogers", short: "Rogers", color: "#b5651d", location: "Arlington", units: 2, market: "arlington", goal: 16000, match: /rogers/i, compareMode: "mom", group: "khorrami" },
+  { id: "rambler", name: "The Rambler Inn", short: "Rambler", color: "#1f8a9a", location: "Arlington", units: 24, market: "arlington", goal: 100000, match: /rambler/i, compareMode: "yoy" },
+  { id: "ryan", name: "The Ryan", short: "Ryan", color: "#3a5a92", location: "Arlington", units: 14, market: "arlington", goal: 60000, match: /(ballpark|ryan)/i, compareMode: "yoy" },
+  { id: "woodbrook", name: "Woodbrook", short: "Woodbrook", color: "#a0527f", location: "Arlington", units: 1, market: "arlington", goal: 8000, match: /woodbrook/i, compareMode: "mom", group: "khorrami" },
+  { id: "rogers", name: "Rogers", short: "Rogers", color: "#8c6d4f", location: "Arlington", units: 2, market: "arlington", goal: 16000, match: /rogers/i, compareMode: "mom", group: "khorrami" },
   // Northeast: 3 of 4 townhomes live (706B pending). At 706B launch: units 3→4, goal 15000→20000.
-  { id: "northeast", name: "Northeast", short: "Northeast", color: "#a21caf", location: "Arlington", units: 3, market: "arlington", goal: 15000, match: /northeast/i, compareMode: "mom", group: "khorrami" },
+  { id: "northeast", name: "Northeast", short: "Northeast", color: "#a38b2c", location: "Arlington", units: 3, market: "arlington", goal: 15000, match: /northeast/i, compareMode: "mom", group: "khorrami" },
 ];
 // Khorrami = combined Woodbrook + Rogers view (shown as one Arlington tab with an All/Woodbrook/Rogers toggle)
-const KHORRAMI = { id: "khorrami", name: "Khorrami", short: "Khorrami", color: "#0f766e", location: "Arlington", market: "arlington", members: ["woodbrook", "rogers", "northeast"], units: 6, compareMode: "mom" };
+const KHORRAMI = { id: "khorrami", name: "Khorrami", short: "Khorrami", color: "#6a4c7d", location: "Arlington", market: "arlington", members: ["woodbrook", "rogers", "northeast"], units: 6, compareMode: "mom" };
 // Default OTA commission rates for net-of-fee view (editable assumption)
 const CHANNEL_FEES = { Airbnb: 0.15, Vrbo: 0.08, Expedia: 0.17, "Booking.com": 0.15, Direct: 0, Other: 0.12 };
 const PROPS_IN = (region) => PROPERTIES.filter((p) => p.market === region);
@@ -1159,8 +1160,8 @@ function ValueTick({ x, y, payload, data, valueKey, metric }) {
   const v = row ? row[valueKey] : null;
   return (
     <g transform={`translate(${x},${y})`}>
-      <text x={0} y={0} dy={12} textAnchor="middle" fontSize={10.5} fill={C.muted}>{payload.value}</text>
-      {v != null && <text x={0} y={0} dy={24} textAnchor="middle" fontSize={9.5} fontWeight={700} fill={C.ink}>{fmtBarLabel(metric, v)}</text>}
+      <text x={0} y={0} dy={12} textAnchor="middle" fontSize={11} fill={C.muted}>{payload.value}</text>
+      {v != null && <text x={0} y={0} dy={24} textAnchor="middle" fontSize={11} fontWeight={700} fill={C.ink}>{fmtBarLabel(metric, v)}</text>}
     </g>
   );
 }
@@ -1422,7 +1423,7 @@ function Dashboard() {
         <aside className="ui" style={{ width: 232, background: C.slate, color: "#e8ecf2", padding: "22px 14px", flexShrink: 0, position: "sticky", top: 0, height: "100vh", overflowY: "auto" }}>
           <div style={{ padding: "0 8px 18px" }}>
             <div style={{ fontSize: 11, letterSpacing: 3, color: "#8ea0b8", fontWeight: 700 }}>SIDECAR HOSPITALITY</div>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 23, fontWeight: 700, lineHeight: 1.1, marginTop: 4 }}>SHP Reporting<br />Dashboard</div>
+            <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 16, fontWeight: 700, lineHeight: 1.2, marginTop: 6, whiteSpace: "nowrap" }}>SHP Reporting Dashboard</div>
           </div>
           <NavItem icon={<LayoutGrid size={17} />} label="Overview" active={page === "overview"} onClick={() => setPage("overview")} color="#8ea0b8" />
           {REGIONS.map((rg) => (
@@ -1480,43 +1481,39 @@ function Dashboard() {
               onChange={(e) => { if (e.target.files?.length) handleFiles([...e.target.files]); e.target.value = ""; }} />
             {canEdit ? (
               <>
-                <button className="navbtn" onClick={() => fileRef.current?.click()} disabled={busy}
+                <button className="navbtn" onClick={() => fileRef.current?.click()} disabled={busy} title="Upload .xlsx, .csv, .png, .jpg or .pdf — or drag & drop files anywhere"
                   style={{ background: C.slate, color: "#fff", border: "none", borderRadius: 9, padding: "9px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
                   {busy ? <Loader2 size={15} className="spin" style={{ animation: "spin 1s linear infinite" }} /> : <Upload size={15} />} Upload data
                 </button>
-                <span style={{ fontSize: 12, color: C.muted }}>.xlsx · .csv · .png · .jpg · .pdf — drag & drop anywhere</span>
-                <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 11, color: C.muted }}>Assign to:</span>
-                  <select value={propOverride} onChange={(e) => setPropOverride(e.target.value)}
-                    style={{ fontSize: 12, padding: "6px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink }}>
-                    <option value="auto">Auto-detect</option>
+                <select value={propOverride} onChange={(e) => setPropOverride(e.target.value)} title="Which property new uploads belong to"
+                    style={{ fontSize: 12, padding: "7px 8px", borderRadius: 8, border: `1px solid ${C.border}`, background: "#fff", color: C.sub }}>
+                    <option value="auto">Property: auto-detect</option>
                     {PROPERTIES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
-                </div>
               </>
             ) : (
               <>
                 <span style={{ fontSize: 13, color: C.muted, display: "flex", alignItems: "center", gap: 8 }}><Eye size={15} /> View-only — the board updates automatically when the owner uploads new reports.</span>
                 <button className="navbtn" onClick={tryUnlock}
-                  style={{ marginLeft: "auto", background: "transparent", color: C.slate, border: `1px solid ${C.border}`, borderRadius: 9, padding: "8px 14px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 7 }}>
+                  style={{ background: "transparent", color: C.slate, border: `1px solid ${C.border}`, borderRadius: 9, padding: "8px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 7 }}>
                   <Lock size={14} /> Unlock editing
                 </button>
               </>
             )}
             <div className="no-print" role="group" aria-label="Revenue basis" title="Net = after OTA host fees (Booking.com 22%, Expedia 18%, Vrbo 8%, Airbnb 15.5% of rent + cleaning). Gross = before fees."
-              style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: canEdit ? 0 : 8 }}>
+              style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
               <span style={{ fontSize: 11, color: C.muted, whiteSpace: "nowrap" }}>Revenue:</span>
               <div style={{ display: "flex", border: `1px solid ${C.border}`, borderRadius: 9, overflow: "hidden" }}>
                 {[["net", "Net of fees"], ["gross", "Gross"]].map(([b, label]) => (
                   <button key={b} type="button" className="navbtn" onClick={() => chooseBasis(b)} aria-pressed={revBasis === b}
-                    style={{ background: revBasis === b ? C.slate : "transparent", color: revBasis === b ? "#fff" : C.slate, border: "none", padding: "7px 12px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>
+                    style={{ background: revBasis === b ? C.slate : "transparent", color: revBasis === b ? "#fff" : C.slate, border: "none", padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>
                     {label}
                   </button>
                 ))}
               </div>
             </div>
             <button className="navbtn no-print" onClick={() => setPrinting(true)} title="Save this view as PDF"
-              style={{ background: "transparent", color: C.slate, border: `1px solid ${C.border}`, borderRadius: 9, padding: "8px 13px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 7 }}>
+              style={{ background: "transparent", color: C.slate, border: `1px solid ${C.border}`, borderRadius: 9, padding: "8px 13px", fontSize: 13, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 7 }}>
               <FileText size={14} /> PDF
             </button>
             <style>{`@keyframes spin{to{transform:rotate(360deg)}}
@@ -1575,7 +1572,7 @@ function Dashboard() {
 
           <div style={{ padding: "26px 28px 60px" }}>
             <div className="print-only" style={{ marginBottom: 12, borderBottom: `1px solid ${C.border}`, paddingBottom: 8 }}>
-              <div style={{ fontFamily: "Georgia,serif", fontSize: 18, fontWeight: 700, color: C.ink }}>SHP Reporting Dashboard — {
+              <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 18, fontWeight: 700, color: C.ink }}>SHP Reporting Dashboard — {
                 page === "overview" ? "Portfolio Overview"
                   : page === "khorrami" ? "Khorrami"
                   : page.startsWith("region:") ? (REGIONS.find((r) => r.id === page.split(":")[1])?.name || "Region")
@@ -1607,7 +1604,7 @@ function Dashboard() {
 function NavItem({ icon, label, active, onClick, color, dot, notify }) {
   return (
     <button className="navbtn ui" onClick={onClick}
-      style={{ width: "100%", textAlign: "left", background: active ? "rgba(255,255,255,.10)" : "transparent", color: active ? "#fff" : "#c4cfde", border: "none", borderLeft: `3px solid ${active ? color : "transparent"}`, borderRadius: 7, padding: "9px 11px", fontSize: 13.5, fontWeight: active ? 600 : 500, cursor: "pointer", display: "flex", alignItems: "center", gap: 10, marginBottom: 2 }}>
+      style={{ width: "100%", textAlign: "left", background: active ? "rgba(255,255,255,.10)" : "transparent", color: active ? "#fff" : "#c4cfde", border: "none", borderLeft: `3px solid ${active ? color : "transparent"}`, borderRadius: 7, padding: "9px 11px", fontSize: 14, fontWeight: active ? 600 : 500, cursor: "pointer", display: "flex", alignItems: "center", gap: 10, marginBottom: 2 }}>
       {dot ? <span style={{ width: 9, height: 9, borderRadius: 9, background: color, flexShrink: 0 }} /> : <span style={{ color }}>{icon}</span>}
       {label}
       {notify > 0 && <span style={{ marginLeft: "auto", minWidth: 18, height: 18, padding: "0 5px", borderRadius: 9, background: "#e23b3b", color: "#fff", fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{notify}</span>}
@@ -1618,7 +1615,7 @@ function NavItem({ icon, label, active, onClick, color, dot, notify }) {
 /* ---------------- KPI cards ---------------- */
 function KpiRow({ k, accent }) {
   const cards = [
-    { label: "Current Month Revenue", sub: k.currentMonthCompareVal != null ? `${k.currentMonthLabel} · ${k.currentMonthCompareLabel} ${fmtMoney(k.currentMonthCompareVal)}` : k.currentMonthLabel, icon: <DollarSign size={15} />, val: fmtMoney(k.currentMonthRevenue), dl: k.currentMonthDelta, dlLabel: k.currentMonthDeltaLabel },
+    { label: "Current Month Revenue", sub: k.currentMonthCompareVal != null ? `${k.currentMonthLabel} · ${k.currentMonthCompareLabel} ${fmtMoney(k.currentMonthCompareVal)}` : k.currentMonthLabel, icon: <DollarSign size={15} />, val: fmtMoney(k.currentMonthRevenue), dl: k.currentMonthDelta, dlLabel: k.currentMonthDeltaLabel, neutral: true },
     { label: "YTD Revenue", sub: k.ytdLabel, icon: <Calendar size={15} />, val: fmtMoney(k.ytdRevenue), dl: k.ytdDelta, dlLabel: "YoY" },
     { label: "Occupancy", sub: k.metricLabel, icon: <Percent size={15} />, val: fmtPct(k.occ), dl: k.occDelta, dlLabel: "MoM" },
     { label: "ADR", sub: k.metricLabel, icon: <BedDouble size={15} />, val: fmtMoney(k.adr), dl: k.adrDelta, dlLabel: "MoM" },
@@ -1627,15 +1624,15 @@ function KpiRow({ k, accent }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(5,minmax(0,1fr))", gap: 12 }}>
       {cards.map((c) => (
-        <div key={c.label} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: "15px 16px", borderTop: `3px solid ${accent}` }}>
-          <div className="ui" style={{ display: "flex", alignItems: "center", gap: 6, color: C.muted, fontSize: 10.5, fontWeight: 700, letterSpacing: .3, textTransform: "uppercase", lineHeight: 1.25, minHeight: 26 }}>
+        <div key={c.label} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, padding: "15px 16px", boxShadow: C.shadow }}>
+          <div className="ui" style={{ display: "flex", alignItems: "center", gap: 6, color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .3, textTransform: "uppercase", lineHeight: 1.25, minHeight: 26 }}>
             <span style={{ color: accent, flexShrink: 0 }}>{c.icon}</span>{c.label}
           </div>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 25, fontWeight: 700, marginTop: 7, color: C.ink }}>{c.val}</div>
-          <div className="ui" style={{ fontSize: 10.5, color: C.faint, marginTop: 2 }}>{c.sub}</div>
+          <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 26, fontWeight: 700, marginTop: 7, color: C.ink }}>{c.val}</div>
+          <div className="ui" style={{ fontSize: 11, color: C.faint, marginTop: 2 }}>{c.sub}</div>
           {c.dl != null && (
-            <div className="ui" style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: c.dl >= 0 ? C.good : C.bad, display: "flex", alignItems: "center", gap: 4 }}>
-              {c.dl >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {(c.dl * 100).toFixed(1)}% {c.dlLabel}
+            <div className="ui" style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: c.neutral ? C.sub : (c.dl >= 0 ? C.good : C.bad), display: "flex", alignItems: "center", gap: 4 }}>
+              {c.dl >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {(c.dl * 100).toFixed(1)}% {c.dlLabel}{c.neutral ? " · in progress" : ""}
             </div>
           )}
         </div>
@@ -1646,7 +1643,7 @@ function KpiRow({ k, accent }) {
 
 function Panel({ title, right, children, style }) {
   return (
-    <div className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20, ...style }}>
+    <div className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, padding: 20, boxShadow: C.shadow, ...style }}>
       <div className="ui" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: .4, color: C.sub, textTransform: "uppercase" }}>{title}</div>
         {right}
@@ -1658,8 +1655,8 @@ function Panel({ title, right, children, style }) {
 function SectionTitle({ children, sub }) {
   return (
     <div style={{ marginBottom: 18 }}>
-      <h1 style={{ fontFamily: "Georgia, serif", fontSize: 28, fontWeight: 700, margin: 0, color: C.ink }}>{children}</h1>
-      {sub && <div className="ui" style={{ color: C.muted, fontSize: 13.5, marginTop: 3 }}>{sub}</div>}
+      <h1 style={{ letterSpacing: "-0.02em", fontSize: 28, fontWeight: 700, margin: 0, color: C.ink }}>{children}</h1>
+      {sub && <div className="ui" style={{ color: C.muted, fontSize: 14, marginTop: 3 }}>{sub}</div>}
     </div>
   );
 }
@@ -1742,8 +1739,8 @@ function TimelineControl({ dataKeys = [], accent = C.ink }) {
             {opts.map((k) => <option key={k} value={k}>{shortMonthLabel(k)}</option>)}
           </select>
         </>
-      ) : <span style={{ fontSize: 11.5, color: C.muted }}>{shortMonthLabel(r.from)} – {shortMonthLabel(r.to)}</span>}
-      {tl.preset !== TIMELINE_DEFAULT.preset && <button onClick={() => setTl(TIMELINE_DEFAULT)} style={{ fontSize: 11.5, padding: "3px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: accent, cursor: "pointer", fontWeight: 600 }}>Reset</button>}
+      ) : <span style={{ fontSize: 12, color: C.muted }}>{shortMonthLabel(r.from)} – {shortMonthLabel(r.to)}</span>}
+      {tl.preset !== TIMELINE_DEFAULT.preset && <button onClick={() => setTl(TIMELINE_DEFAULT)} style={{ fontSize: 12, padding: "3px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: accent, cursor: "pointer", fontWeight: 600 }}>Reset</button>}
     </div>
   );
 }
@@ -1791,13 +1788,13 @@ function RevenueChart({ d, metric = "revenue" }) {
     <div>
       <TimelineControl dataKeys={dataKeys} accent={accent} />
       <div className="ui" style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, flexWrap: "wrap" }}>
-        <select value={fKey} onChange={(e) => setFocus(e.target.value)} style={{ fontSize: 12.5, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
+        <select value={fKey} onChange={(e) => setFocus(e.target.value)} style={{ fontSize: 13, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
           {keys.slice().reverse().map((k) => <option key={k} value={k}>{shortMonthLabel(k)}{k === curKey ? " (current)" : k > curKey ? " (on the books)" : ""}</option>)}
         </select>
         <span style={{ fontSize: 13 }}>
           <b>{fmtV(fCur)}</b>
           <span style={{ color: C.muted }}> vs {cmpLabel} {fmtV(cmpVal)}</span>
-          {dl != null && <b style={{ marginLeft: 6, color: dl >= 0 ? C.good : C.bad }}>{dl >= 0 ? "+" : ""}{(dl * 100).toFixed(0)}% {mode === "yoy" ? "YoY" : "MoM"}</b>}
+          {dl != null && <b style={{ marginLeft: 6, color: fKey >= curKey ? C.sub : (dl >= 0 ? C.good : C.bad) }}>{dl >= 0 ? "+" : ""}{(dl * 100).toFixed(0)}% {mode === "yoy" ? "YoY" : "MoM"}</b>}
         </span>
         {!isPct && <button onClick={() => setShowOcc((s) => !s)} style={{ marginLeft: "auto", fontSize: 12, fontWeight: 600, padding: "5px 11px", borderRadius: 7, cursor: "pointer", border: `1px solid ${showOcc ? accent : C.border}`, background: showOcc ? accent : "#fff", color: showOcc ? "#fff" : C.sub }}>
           {showOcc ? "Hide occupancy" : "Show occupancy"}
@@ -1805,9 +1802,9 @@ function RevenueChart({ d, metric = "revenue" }) {
       </div>
       <ResponsiveContainer width="100%" height={260}>
         <ComposedChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+          <CartesianGrid stroke={C.track} vertical={false} />
           <XAxis dataKey="month" height={42} interval={data.length > 13 ? "preserveStartEnd" : 0} tick={<ValueTick data={data} valueKey="cur" metric={metric} />} axisLine={false} tickLine={false} />
-          <YAxis yAxisId="rev" domain={isPct ? [0, 1] : undefined} tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => isPct ? (v * 100).toFixed(0) + "%" : (metric === "revenue" ? "$" + (v / 1000).toFixed(0) + "k" : "$" + Math.round(v))} />
+          <YAxis hide yAxisId="rev" domain={isPct ? [0, 1] : undefined} tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => isPct ? (v * 100).toFixed(0) + "%" : (metric === "revenue" ? "$" + (v / 1000).toFixed(0) + "k" : "$" + Math.round(v))} />
           {showOcc && <YAxis yAxisId="occ" orientation="right" domain={[0, 1]} tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => (v * 100).toFixed(0) + "%"} />}
           <Tooltip formatter={(v, name) => name === "Occupancy" ? fmtPct(v) : fmtV(v)} contentStyle={{ borderRadius: 10, border: `1px solid ${C.border}`, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
@@ -1820,7 +1817,7 @@ function RevenueChart({ d, metric = "revenue" }) {
       </ResponsiveContainer>
       {metric === "revenue" && (() => {
         const t = data.reduce((a, r) => a + (r.cur || 0), 0); const n = data.filter((r) => r.cur != null).length;
-        return t > 0 ? <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginTop: 8, textAlign: "right" }}>Total {fmtMoney(t)} over {n} month{n === 1 ? "" : "s"} · avg {fmtMoney(t / (n || 1))}/mo</div> : null;
+        return t > 0 ? <div className="ui" style={{ fontSize: 12, color: C.muted, marginTop: 8, textAlign: "right" }}>Total {fmtMoney(t)} over {n} month{n === 1 ? "" : "s"} · avg {fmtMoney(t / (n || 1))}/mo</div> : null;
       })()}
     </div>
   );
@@ -1862,7 +1859,7 @@ function OtaChart({ d }) {
       <button onClick={() => setScope(monthKeys.includes(curKey) ? curKey : defScope)} style={{ fontSize: 12, fontWeight: 600, padding: "5px 10px", borderRadius: 7, cursor: "pointer", border: `1px solid ${scope !== "all" ? accent : C.border}`, background: scope !== "all" ? accent : "#fff", color: scope !== "all" ? "#fff" : C.sub }}>By month</button>
       <button onClick={() => setScope("all")} style={{ fontSize: 12, fontWeight: 600, padding: "5px 10px", borderRadius: 7, cursor: "pointer", border: `1px solid ${scope === "all" ? accent : C.border}`, background: scope === "all" ? accent : "#fff", color: scope === "all" ? "#fff" : C.sub }}>All time</button>
       {scope !== "all" && hasAnyMonth && (
-        <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ fontSize: 12.5, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
+        <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ fontSize: 13, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
           {monthKeys.slice().reverse().map((k) => <option key={k} value={k}>{mLabel(k)}{k === curKey ? " (current)" : ""}</option>)}
         </select>
       )}
@@ -1918,7 +1915,7 @@ function TrendChart({ series, dataKey, color, fmt, control = true }) {
         <defs><linearGradient id={"g" + dataKey + color} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity={0.25} /><stop offset="100%" stopColor={color} stopOpacity={0} />
         </linearGradient></defs>
-        <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+        <CartesianGrid stroke={C.track} vertical={false} />
         <XAxis dataKey="label" tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
         <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={fmt} width={48} />
         <Tooltip formatter={(v) => (dataKey === "occ" ? fmtPct(v) : fmtMoney(v))} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
@@ -2003,6 +2000,11 @@ function MetricsSquares({ d, accent, ctl }) {
     return { dl, vsText, kind: useYoy ? "YoY" : "MoM" };
   };
 
+  // The current/future month is still filling in, so comparing it with a finished month
+  // isn't like-for-like. Show those deltas in neutral grey instead of red/green.
+  const inProgress = period === "mtd" || (selMonth && selMonth >= curKey);
+  const neutralDelta = (mid) => inProgress && mid !== "adr";
+
   const pill = (oncl, on, label, key) => (
     <button key={key} onClick={oncl} style={{ fontSize: 12, fontWeight: 600, padding: "5px 10px", borderRadius: 7, cursor: "pointer", border: `1px solid ${on ? accent : C.border}`, background: on ? accent : "#fff", color: on ? "#fff" : C.sub }}>{label}</button>
   );
@@ -2020,14 +2022,14 @@ function MetricsSquares({ d, accent, ctl }) {
           </select>
         )}
         <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
-          <span style={{ fontSize: 11.5, color: C.muted }}>Compare:</span>
+          <span style={{ fontSize: 12, color: C.muted }}>Compare:</span>
           {canYoy && pill(() => setCmp("yoy"), cmp === "yoy", "YoY", "cyoy")}
           {pill(() => setCmp("mom"), cmp === "mom", "MoM", "cmom")}
         </div>
       </div>
 
       {isT365 && d.trailing365 && (
-        <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginBottom: 12, lineHeight: 1.5 }}>
+        <div className="ui" style={{ fontSize: 12, color: C.muted, marginBottom: 12, lineHeight: 1.5 }}>
           {d.trailing365.included ? (
             <>Last 365 days · includes {d.trailing365.included.length} of {d.trailing365.included.length + d.trailing365.excluded.length} properties: {d.trailing365.included.join(", ")} · {d.trailing365.nights.toLocaleString()} nights. Occupancy/ADR/RevPAR need a 365-day availability sum and are not shown.{d.trailing365.excluded.length > 0 ? ` Excluded (insufficient history, need data back to ${d.trailing365.windowStart}): ${d.trailing365.excluded.map((e) => `${e.short} (earliest ${e.earliest || "none"})`).join(", ")}.` : ""}{d.hasLiveOnlyMember ? " Ryan/Kress include their offboarded units here — no per-unit daily data." : ""}</>
           ) : (
@@ -2039,7 +2041,7 @@ function MetricsSquares({ d, accent, ctl }) {
       )}
 
       {isMtdActual && (d.hasLiveOnlyMember || d.liveOnly) && (
-        <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginBottom: 12, lineHeight: 1.5 }}>MTD actual uses property-level daily data — all units, incl. offboarded (no per-unit daily to filter).</div>
+        <div className="ui" style={{ fontSize: 12, color: C.muted, marginBottom: 12, lineHeight: 1.5 }}>MTD actual uses property-level daily data — all units, incl. offboarded (no per-unit daily to filter).</div>
       )}
 
       {/* squares — click to drive the bar graph */}
@@ -2049,22 +2051,23 @@ function MetricsSquares({ d, accent, ctl }) {
           const c = cmpLabel(m.id);
           const selected = metric === m.id;
           return (
-            <button key={m.id} onClick={() => setMetric(m.id)} style={{ textAlign: "left", cursor: "pointer", background: C.panel, border: `1px solid ${selected ? accent : C.border}`, borderRadius: 14, padding: "16px 16px 14px", boxShadow: selected ? `0 0 0 1px ${accent}` : "none" }}>
-              <div className="ui" style={{ display: "flex", alignItems: "center", gap: 6, color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .5 }}>{m.icon}{m.label}</div>
-              <div style={{ fontFamily: "Georgia,serif", fontSize: 26, fontWeight: 700, marginTop: 6, color: (m.id === "occ" && st.value > 1.0001) ? C.bad : undefined }}>{m.fmt(st.value)}</div>
-              {m.id === "occ" && st.value > 1.0001 && <div className="ui" style={{ fontSize: 10.5, color: C.bad, fontWeight: 700, marginTop: 2 }}>⚠ over 100% — check unit count on the Units page</div>}
+            <button key={m.id} onClick={() => setMetric(m.id)} style={{ textAlign: "left", cursor: "pointer", background: C.panel, border: `1px solid ${selected ? accent : C.border}`, borderRadius: 12, padding: "16px 16px 14px", boxShadow: C.shadow, transition: "border-color .15s" }}>
+              <div className="ui" style={{ display: "flex", alignItems: "center", gap: 6, color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .5 }}>{m.icon}{m.label}</div>
+              <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 26, fontWeight: 700, marginTop: 6, color: (m.id === "occ" && st.value > 1.0001) ? C.bad : undefined }}>{m.fmt(st.value)}</div>
+              {m.id === "occ" && st.value > 1.0001 && <div className="ui" style={{ fontSize: 11, color: C.bad, fontWeight: 700, marginTop: 2 }}>⚠ over 100% — check unit count on the Units page</div>}
               {m.id === "revenue" && period === "mtd" && (() => {
                 const now2 = new Date(); const k = `${now2.getFullYear()}-${String(now2.getMonth() + 1).padStart(2, "0")}`;
                 const disc = d.revDisc && d.revDisc[k];
-                return disc ? <div className="ui" style={{ fontSize: 10.5, color: "#b7791f", fontWeight: 600, marginTop: 3, lineHeight: 1.35 }}>⚠ RevPAR {fmtMoney(disc.headline)} · channel report {fmtMoney(disc.channel)}</div> : null;
+                return disc ? <div className="ui" style={{ fontSize: 11, color: "#b7791f", fontWeight: 600, marginTop: 3, lineHeight: 1.35 }}>⚠ RevPAR {fmtMoney(disc.headline)} · channel report {fmtMoney(disc.channel)}</div> : null;
               })()}
-              <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginTop: 3 }}>{periodTag}</div>
+              <div className="ui" style={{ fontSize: 12, color: C.muted, marginTop: 3 }}>{periodTag}</div>
               {isT365 ? (
                 st.value == null && <div className="ui" style={{ fontSize: 11, color: C.faint, marginTop: 4 }}>not available for this period</div>
               ) : (
                 <div className="ui" style={{ fontSize: 12, marginTop: 4 }}>
-                  {c.dl != null ? <span style={{ color: c.dl >= 0 ? C.good : C.bad, fontWeight: 700 }}>{c.dl >= 0 ? "▲" : "▼"} {Math.abs(c.dl * 100).toFixed(1)}% {c.kind}</span> : <span style={{ color: C.faint }}>— {c.kind}</span>}
+                  {c.dl != null ? <span style={{ color: neutralDelta(m.id) ? C.sub : (c.dl >= 0 ? C.good : C.bad), fontWeight: 700 }}>{c.dl >= 0 ? "▲" : "▼"} {Math.abs(c.dl * 100).toFixed(1)}% {c.kind}</span> : <span style={{ color: C.faint }}>— {c.kind}</span>}
                   <span style={{ color: C.muted }}> · {c.vsText}</span>
+                  {c.dl != null && neutralDelta(m.id) && <div style={{ color: C.faint, fontSize: 11, marginTop: 2 }}>Month still in progress</div>}
                 </div>
               )}
             </button>
@@ -2094,7 +2097,7 @@ function PropertyBars({ derived, ctl, accent }) {
   const axisFmt = isPct ? (v) => (v * 100).toFixed(0) + "%" : (v) => "$" + (v / 1000).toFixed(0) + "k";
   const periodTag = period.startsWith("m:") ? monthKeyLabel(period.slice(2)) : period === "mtdActual" ? "MTD actual" : (PERIOD_DEFS.find((p) => p.id === period)?.label || "");
   const pill = (oncl, on, label, key) => (
-    <button key={key} onClick={oncl} style={{ fontSize: 11.5, fontWeight: 600, padding: "4px 9px", borderRadius: 7, cursor: "pointer", border: `1px solid ${on ? accent : C.border}`, background: on ? accent : "#fff", color: on ? "#fff" : C.sub }}>{label}</button>
+    <button key={key} onClick={oncl} style={{ fontSize: 12, fontWeight: 600, padding: "4px 9px", borderRadius: 7, cursor: "pointer", border: `1px solid ${on ? accent : C.border}`, background: on ? accent : "#fff", color: on ? "#fff" : C.sub }}>{label}</button>
   );
   return (
     <Panel title={`${mDef.label} by property — ${periodTag.toLowerCase()}`}>
@@ -2105,9 +2108,9 @@ function PropertyBars({ derived, ctl, accent }) {
       {data.some((c) => c.cur) ? (
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+            <CartesianGrid stroke={C.track} vertical={false} />
             <XAxis dataKey="name" height={42} interval={0} tick={<ValueTick data={data} valueKey="cur" metric={metric} />} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={axisFmt} domain={isPct ? [0, 1] : undefined} />
+            <YAxis hide tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={axisFmt} domain={isPct ? [0, 1] : undefined} />
             <Tooltip formatter={(v) => v == null ? "—" : (isPct ? fmtPct(v) : fmtMoney(v))} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
             {(showPY || showPM) && <Legend wrapperStyle={{ fontSize: 12 }} />}
             <Bar dataKey="cur" radius={[6, 6, 0, 0]} name={mDef.label}>{data.map((c) => <Cell key={c.name} fill={c.color} />)}</Bar>
@@ -2118,7 +2121,7 @@ function PropertyBars({ derived, ctl, accent }) {
       ) : <Empty text="Load data to compare properties." />}
       {metric === "revenue" && data.some((c) => c.cur) && (() => {
         const t = data.reduce((a, r) => a + (r.cur || 0), 0); const n = data.filter((r) => r.cur).length;
-        return <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginTop: 8, textAlign: "right" }}>Total {fmtMoney(t)} across {n} propert{n === 1 ? "y" : "ies"}</div>;
+        return <div className="ui" style={{ fontSize: 12, color: C.muted, marginTop: 8, textAlign: "right" }}>Total {fmtMoney(t)} across {n} propert{n === 1 ? "y" : "ies"}</div>;
       })()}
     </Panel>
   );
@@ -2207,7 +2210,7 @@ function PortfolioView({ model, props, title, sub, accent, goto, hasData, onUplo
   );
 }
 function Mini({ label, val }) {
-  return <div><div className="ui" style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .4 }}>{label}</div><div style={{ fontFamily: "Georgia,serif", fontSize: 18, fontWeight: 700 }}>{val}</div></div>;
+  return <div><div className="ui" style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .4 }}>{label}</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 18, fontWeight: 700 }}>{val}</div></div>;
 }
 
 /* period toggle (MTD / QTD / YTD / trailing 12) with per-property drill-down */
@@ -2227,15 +2230,15 @@ function PeriodBreakdown({ derived, accent }) {
     .filter((r) => r.rev > 0).sort((a, b) => b.rev - a.rev);
   const total = rows.reduce((a, r) => a + r.rev, 0);
   return (
-    <div style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 18px", marginTop: 16 }}>
+    <div style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, padding: "14px 18px", marginTop: 16 }}>
       <div className="ui" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         {PERIODS.map((p) => (
-          <button key={p.id} onClick={() => setPeriod(p.id)} style={{ background: period === p.id ? accent : "#fff", color: period === p.id ? "#fff" : C.sub, border: `1px solid ${period === p.id ? accent : C.border}`, borderRadius: 7, padding: "6px 12px", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>{p.label}</button>
+          <button key={p.id} onClick={() => setPeriod(p.id)} style={{ background: period === p.id ? accent : "#fff", color: period === p.id ? "#fff" : C.sub, border: `1px solid ${period === p.id ? accent : C.border}`, borderRadius: 7, padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{p.label}</button>
         ))}
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "baseline", gap: 8 }}>
           <span className="ui" style={{ fontSize: 12, color: C.muted }}>Revenue</span>
-          <span style={{ fontFamily: "Georgia,serif", fontSize: 24, fontWeight: 700, color: C.ink }}>{fmtMoney(total)}</span>
-          <button className="ui" onClick={() => setOpen(!open)} style={{ background: "transparent", border: "none", color: accent, cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>{open ? "Hide" : "Drill down"}</button>
+          <span style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 24, fontWeight: 700, color: C.ink }}>{fmtMoney(total)}</span>
+          <button className="ui" onClick={() => setOpen(!open)} style={{ background: "transparent", border: "none", color: accent, cursor: "pointer", fontSize: 13, fontWeight: 600 }}>{open ? "Hide" : "Drill down"}</button>
         </div>
       </div>
       {open && (
@@ -2278,9 +2281,9 @@ function PacePanel({ derived, title }) {
       </div>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={chart} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+          <CartesianGrid stroke={C.track} vertical={false} />
           <XAxis dataKey="name" height={42} interval={0} tick={<ValueTick data={chart} valueKey="This year" metric="count" />} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} />
+          <YAxis hide tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={{ borderRadius: 10, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="Last year (STLY)" fill="#7b8494" radius={[4, 4, 0, 0]} />
@@ -2293,9 +2296,9 @@ function PacePanel({ derived, title }) {
 function PaceStat({ label, value, sub, good, raw }) {
   return (
     <div style={{ background: "#f8f9fb", border: `1px solid ${C.track}`, borderRadius: 11, padding: "12px 14px" }}>
-      <div className="ui" style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>{label}</div>
-      <div style={{ fontFamily: "Georgia,serif", fontSize: 23, fontWeight: 700, marginTop: 5 }}>{raw ? value : (typeof value === "number" ? value.toLocaleString() : value)}</div>
-      {sub && <div className="ui" style={{ fontSize: 11.5, marginTop: 2, color: good == null ? C.muted : good ? C.good : C.bad }}>{sub}</div>}
+      <div className="ui" style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>{label}</div>
+      <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 24, fontWeight: 700, marginTop: 5 }}>{raw ? value : (typeof value === "number" ? value.toLocaleString() : value)}</div>
+      {sub && <div className="ui" style={{ fontSize: 12, marginTop: 2, color: good == null ? C.muted : good ? C.good : C.bad }}>{sub}</div>}
     </div>
   );
 }
@@ -2316,11 +2319,11 @@ function ForecastPanel({ derived }) {
     : `On-the-books (committed) + projected pickup on unsold remaining nights, valued at current ADR and capped at remaining capacity. Basis: ${basis}.${projCount < derived.length ? " Some properties: on-the-books only." : ""}`;
   return (
     <Panel title="Month-end forecast">
-      <div className="ui" style={{ fontSize: 12.5, color: C.muted, marginBottom: 10 }}>{agg.label} · {(agg.frac * 100).toFixed(0)}% of month elapsed</div>
+      <div className="ui" style={{ fontSize: 13, color: C.muted, marginBottom: 10 }}>{agg.label} · {(agg.frac * 100).toFixed(0)}% of month elapsed</div>
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
-        <div><div className="ui" style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>On the books</div><div style={{ fontFamily: "Georgia,serif", fontSize: 25, fontWeight: 700 }}>{fmtMoney(agg.onBooks)}</div></div>
-        <div><div className="ui" style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>Projected month-end</div><div style={{ fontFamily: "Georgia,serif", fontSize: 25, fontWeight: 700, color: "#14274d" }}>{fmtMoney(agg.proj)}</div></div>
-        {agg.goal > 0 && <div><div className="ui" style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>vs Goal</div><div style={{ fontFamily: "Georgia,serif", fontSize: 25, fontWeight: 700, color: toGoal >= 1 ? C.good : C.bad }}>{fmtPct(toGoal)}</div></div>}
+        <div><div className="ui" style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>On the books</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 26, fontWeight: 700 }}>{fmtMoney(agg.onBooks)}</div></div>
+        <div><div className="ui" style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>Projected month-end</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 26, fontWeight: 700, color: "#14274d" }}>{fmtMoney(agg.proj)}</div></div>
+        {agg.goal > 0 && <div><div className="ui" style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .4, fontWeight: 700 }}>vs Goal</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 26, fontWeight: 700, color: toGoal >= 1 ? C.good : C.bad }}>{fmtPct(toGoal)}</div></div>}
       </div>
       <div className="ui" style={{ fontSize: 11, color: C.faint, marginTop: 10 }}>{methodText}</div>
     </Panel>
@@ -2387,7 +2390,7 @@ function ChannelOverTime({ derived }) {
       {!allMonths.length ? <Empty text="Load channel-level data (your Channel Production export) to see this." /> : !data.length ? <Empty text="No channel data in this timeline — change it above." /> : (
         <ResponsiveContainer width="100%" height={250}>
           <AreaChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+            <CartesianGrid stroke={C.track} vertical={false} />
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => "$" + (v / 1000).toFixed(0) + "k"} />
             <Tooltip formatter={(v) => fmtMoney(v)} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
@@ -2410,7 +2413,7 @@ function HealthBoard({ derived, goto }) {
       <svg width="54" height="54" viewBox="0 0 54 54">
         <circle cx="27" cy="27" r="22" fill="none" stroke={C.track} strokeWidth="6" />
         <circle cx="27" cy="27" r="22" fill="none" stroke={c} strokeWidth="6" strokeDasharray={`${(score / 100) * 138} 138`} strokeLinecap="round" transform="rotate(-90 27 27)" />
-        <text x="27" y="32" textAnchor="middle" fontSize="15" fontWeight="700" fill={C.ink} fontFamily="Georgia,serif">{score}</text>
+        <text x="27" y="32" textAnchor="middle" fontSize="15" fontWeight="700" fill={C.ink}>{score}</text>
       </svg>
     );
   };
@@ -2422,7 +2425,7 @@ function HealthBoard({ derived, goto }) {
             <div key={d.pid} onClick={() => goto && goto(d.pid)} className="ui" style={{ cursor: goto ? "pointer" : "default", display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 11, background: "#f8f9fb", border: `1px solid ${C.track}`, borderLeft: `4px solid ${d.meta.color}` }}>
               {ring(h.score, d.meta.color)}
               <div>
-                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{d.meta.short}</div>
+                <div style={{ fontWeight: 700, fontSize: 14 }}>{d.meta.short}</div>
                 <div style={{ fontSize: 11, color: C.muted }}>{h.score >= 70 ? "Healthy" : h.score >= 45 ? "Watch" : "Needs attention"}</div>
               </div>
             </div>
@@ -2441,9 +2444,9 @@ function ActivityFeed({ model, propIds }) {
       {!items.length ? <Empty text="Changes show here after each upload." /> : (
         <div style={{ display: "grid", gap: 9 }}>
           {items.map((a, i) => (
-            <div key={i} className="ui" style={{ display: "flex", gap: 9, fontSize: 12.5, color: C.sub, borderBottom: `1px solid ${C.track}`, paddingBottom: 8 }}>
+            <div key={i} className="ui" style={{ display: "flex", gap: 9, fontSize: 13, color: C.sub, borderBottom: `1px solid ${C.track}`, paddingBottom: 8 }}>
               <Activity size={14} style={{ color: a.pid ? PROP_BY_ID[a.pid]?.color : C.faint, flexShrink: 0, marginTop: 2 }} />
-              <div><div>{a.text}</div><div style={{ fontSize: 10.5, color: C.faint }}>{new Date(a.ts).toLocaleString()}</div></div>
+              <div><div>{a.text}</div><div style={{ fontSize: 11, color: C.faint }}>{new Date(a.ts).toLocaleString()}</div></div>
             </div>
           ))}
         </div>
@@ -2469,7 +2472,7 @@ function GoalTracker({ d, model, setModel }) {
         : <button className="ui" onClick={() => { setVal(goal); setEditing(true); }} style={{ fontSize: 12, padding: "5px 10px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.sub, cursor: "pointer" }}>Edit goal</button>
     }>
       <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-        <div style={{ fontFamily: "Georgia,serif", fontSize: 30, fontWeight: 700, color: d.meta.color }}>{fmtMoney(rev)}</div>
+        <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 30, fontWeight: 700, color: d.meta.color }}>{fmtMoney(rev)}</div>
         <div className="ui" style={{ color: C.muted, fontSize: 14 }}>of {fmtMoney(goal)} goal</div>
         {pct != null && <div className="ui" style={{ marginLeft: "auto", fontWeight: 700, fontSize: 18, color: pct >= 1 ? C.good : C.ink }}>{fmtPct(pct)}</div>}
       </div>
@@ -2515,7 +2518,7 @@ function AnnualSummary({ d }) {
         <Mini label="ADR" val={a.adr != null ? fmtMoney(a.adr) : "—"} />
         <Mini label="RevPAR" val={a.revpar != null ? fmtMoney(a.revpar) : "—"} />
       </div>
-      <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginTop: 12 }}>From the uploaded annual report. This covers the report's full annual window and is tracked separately from the month-by-month figures above; occupancy, ADR and RevPAR are averaged across this property's listings.</div>
+      <div className="ui" style={{ fontSize: 12, color: C.muted, marginTop: 12 }}>From the uploaded annual report. This covers the report's full annual window and is tracked separately from the month-by-month figures above; occupancy, ADR and RevPAR are averaged across this property's listings.</div>
     </Panel>
   );
 }
@@ -2532,7 +2535,7 @@ function AnnualBoard({ derived, goto }) {
       <div style={{ overflowX: "auto" }}>
         <table className="ui" style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, whiteSpace: "nowrap" }}>
           <thead>
-            <tr style={{ color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
+            <tr style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
               <th style={{ padding: "7px 9px", textAlign: "left", borderBottom: `2px solid ${C.border}` }}>Property</th>
               <th style={{ padding: "7px 9px", borderBottom: `2px solid ${C.border}` }}>Revenue {year}</th>
               <th style={{ padding: "7px 9px", borderBottom: `2px solid ${C.border}` }}>Revenue {year - 1}</th>
@@ -2564,7 +2567,7 @@ function AnnualBoard({ derived, goto }) {
           </tbody>
         </table>
       </div>
-      <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginTop: 10 }}>From the uploaded annual report — its window may differ from the month-by-month roll-up, so these totals are kept separate.</div>
+      <div className="ui" style={{ fontSize: 12, color: C.muted, marginTop: 10 }}>From the uploaded annual report — its window may differ from the month-by-month roll-up, so these totals are kept separate.</div>
     </Panel>
   );
 }
@@ -2637,9 +2640,9 @@ function UnitBreakdown({ d, period }) {
       {!rows.length ? <Empty text="No unit-level data for this period." /> : (
         <>
           <div style={{ overflowX: "auto" }}>
-            <table className="ui" style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, whiteSpace: "nowrap" }}>
+            <table className="ui" style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, whiteSpace: "nowrap" }}>
               <thead>
-                <tr style={{ color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
+                <tr style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
                   <th style={{ padding: "7px 9px", textAlign: "left", borderBottom: `2px solid ${C.border}` }}>Unit</th>
                   <th style={{ padding: "7px 9px", borderBottom: `2px solid ${C.border}` }}>Revenue</th>
                   <th style={{ padding: "7px 9px", borderBottom: `2px solid ${C.border}` }}>Nights</th>
@@ -2702,7 +2705,7 @@ function UnitTrendPanel({ d }) {
   const data = unitKeys.filter((k) => inWin.has(k)).map((k) => ({ label: shortMonthLabel(k), revenue: byUnit[unit][k].revenue || 0, nights: byUnit[unit][k].nights || 0 }));
   return (
     <Panel title="Per-unit revenue & nights" right={
-      <select value={unit} onChange={(e) => setUnit(e.target.value)} style={{ fontSize: 12.5, fontWeight: 600, padding: "5px 8px", borderRadius: 7, cursor: "pointer", border: `1px solid ${unit !== "all" ? d.meta.color : C.border}`, background: "#fff", color: unit !== "all" ? d.meta.color : C.sub }}>
+      <select value={unit} onChange={(e) => setUnit(e.target.value)} style={{ fontSize: 13, fontWeight: 600, padding: "5px 8px", borderRadius: 7, cursor: "pointer", border: `1px solid ${unit !== "all" ? d.meta.color : C.border}`, background: "#fff", color: unit !== "all" ? d.meta.color : C.sub }}>
         <option value="all">All units</option>
         {liveUnits.map((n) => <option key={n} value={n}>{n}</option>)}
       </select>}>
@@ -2713,9 +2716,9 @@ function UnitTrendPanel({ d }) {
         : (
           <ResponsiveContainer width="100%" height={260}>
             <ComposedChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+              <CartesianGrid stroke={C.track} vertical={false} />
               <XAxis dataKey="label" height={42} interval={0} tick={<ValueTick data={data} valueKey="revenue" metric="revenue" />} axisLine={false} tickLine={false} />
-              <YAxis yAxisId="rev" tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => "$" + (v / 1000).toFixed(0) + "k"} />
+              <YAxis hide yAxisId="rev" tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => "$" + (v / 1000).toFixed(0) + "k"} />
               <YAxis yAxisId="nights" orientation="right" tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} />
               <Tooltip formatter={(v, n) => n === "Nights" ? v : fmtMoney(v)} contentStyle={{ borderRadius: 10, border: `1px solid ${C.border}`, fontSize: 12 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
@@ -2736,11 +2739,11 @@ function PropertyPage({ pid, model, setModel }) {
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
         <span style={{ width: 16, height: 16, borderRadius: 5, background: meta.color }} />
-        <div><h1 style={{ fontFamily: "Georgia,serif", fontSize: 28, fontWeight: 700, margin: 0 }}>{meta.name}</h1>
-          <div className="ui" style={{ color: C.muted, fontSize: 13.5 }}>{meta.location} · {unitsActive(pid, new Date().getFullYear(), new Date().getMonth(), model)} units · latest {d.latest?.label || "—"}</div></div>
+        <div><h1 style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 28, fontWeight: 700, margin: 0 }}>{meta.name}</h1>
+          <div className="ui" style={{ color: C.muted, fontSize: 14 }}>{meta.location} · {unitsActive(pid, new Date().getFullYear(), new Date().getMonth(), model)} units · latest {d.latest?.label || "—"}</div></div>
       </div>
       {d.liveOnly && (
-        <div className="ui" style={{ marginBottom: 16, padding: "9px 12px", borderRadius: 9, background: "#f4f6f8", border: `1px solid ${C.border}`, fontSize: 12.5, color: C.sub, lineHeight: 1.5 }}>
+        <div className="ui" style={{ marginBottom: 16, padding: "9px 12px", borderRadius: 9, background: "#f4f6f8", border: `1px solid ${C.border}`, fontSize: 13, color: C.sub, lineHeight: 1.5 }}>
           Figures cover only the {d.liveUnitCount} unit{d.liveUnitCount === 1 ? "" : "s"} currently managed{d.totalUnitCount > d.liveUnitCount ? ` (${d.totalUnitCount - d.liveUnitCount} offboarded excluded)` : ""}, both years on the same set. Panels below without a per-unit breakdown are marked "all units".
           {d.liveGaps.length ? ` No per-unit data for ${d.liveGaps.slice().sort().map(monthKeyLabel).join(", ")} — those months are omitted.` : ""}
         </div>
@@ -2798,12 +2801,12 @@ function KhorramiPage({ model, setModel }) {
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
         <span style={{ width: 16, height: 16, borderRadius: 5, background: KHORRAMI.color }} />
-        <div><h1 style={{ fontFamily: "Georgia,serif", fontSize: 28, fontWeight: 700, margin: 0 }}>Khorrami</h1>
-          <div className="ui" style={{ color: C.muted, fontSize: 13.5 }}>{KHORRAMI.location} · {memberNames} · {liveUnits} units combined</div></div>
+        <div><h1 style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 28, fontWeight: 700, margin: 0 }}>Khorrami</h1>
+          <div className="ui" style={{ color: C.muted, fontSize: 14 }}>{KHORRAMI.location} · {memberNames} · {liveUnits} units combined</div></div>
       </div>
       <div style={{ display: "flex", gap: 7, marginBottom: 16 }}>
         {scopes.map((s) => (
-          <button key={s.id} onClick={() => setScope(s.id)} style={{ fontSize: 12.5, fontWeight: 600, padding: "6px 13px", borderRadius: 8, cursor: "pointer", border: `1px solid ${scope === s.id ? meta.color : C.border}`, background: scope === s.id ? meta.color : "#fff", color: scope === s.id ? "#fff" : C.sub }}>{s.name}</button>
+          <button key={s.id} onClick={() => setScope(s.id)} style={{ fontSize: 13, fontWeight: 600, padding: "6px 13px", borderRadius: 8, cursor: "pointer", border: `1px solid ${scope === s.id ? meta.color : C.border}`, background: scope === s.id ? meta.color : "#fff", color: scope === s.id ? "#fff" : C.sub }}>{s.name}</button>
         ))}
       </div>
       {!d ? <Panel title="No data"><Empty text="Upload Woodbrook or Rogers data to populate this page." /></Panel> : (
@@ -2837,12 +2840,12 @@ function YoyReport({ d }) {
   const m$ = (v) => v != null ? fmtMoney(v) : "—";
   const pc = (v) => v != null ? fmtPct(v) : "—";
   return (
-    <Panel title="Historical monthly report — year over year" right={prior != null ? <span className="ui" style={{ fontSize: 12.5, color: C.muted }}>{cur} vs {prior}</span> : null}>
+    <Panel title="Historical monthly report — year over year" right={prior != null ? <span className="ui" style={{ fontSize: 13, color: C.muted }}>{cur} vs {prior}</span> : null}>
       {prior == null && <div className="ui" style={{ fontSize: 13, color: C.muted, marginBottom: 10 }}>No prior-year data on file yet, so this shows {cur} actuals. Once a file with last-year columns is uploaded, the comparison fills in automatically.</div>}
       <div style={{ overflowX: "auto" }}>
-        <table className="ui" style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, whiteSpace: "nowrap" }}>
+        <table className="ui" style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, whiteSpace: "nowrap" }}>
           <thead>
-            <tr style={{ color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
+            <tr style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
               <th style={{ padding: "7px 9px", textAlign: "left", borderBottom: `2px solid ${C.border}` }}>Month</th>
               <th style={{ padding: "7px 9px", borderBottom: `2px solid ${C.border}` }}>Rev {cur}</th>
               {prior != null && <th style={{ padding: "7px 9px", borderBottom: `2px solid ${C.border}` }}>Rev {prior}</th>}
@@ -2893,18 +2896,18 @@ function AdPanel({ ads, color }) {
       <div style={{ display: "flex", gap: 22, marginBottom: 14, flexWrap: "wrap" }}>
         <Mini label="Total ad spend" val={fmtMoney(b.spend)} />
         <Mini label="Ad-attributed revenue" val={fmtMoney(b.revenue)} />
-        <div><div className="ui" style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .4 }}>Blended ROAS</div><div style={{ fontFamily: "Georgia,serif", fontSize: 18, fontWeight: 700, color: roasColor(b.roas) }}>{b.roas != null ? `${b.roas.toFixed(1)}:1` : "—"}</div></div>
+        <div><div className="ui" style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .4 }}>Blended ROAS</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 18, fontWeight: 700, color: roasColor(b.roas) }}>{b.roas != null ? `${b.roas.toFixed(1)}:1` : "—"}</div></div>
       </div>
       {ads.channels.map((c) => (
         <div key={c.channel} style={{ marginBottom: 16 }}>
-          <div className="ui" style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, color: C.ink, fontSize: 13.5, marginBottom: 6 }}>
+          <div className="ui" style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, color: C.ink, fontSize: 14, marginBottom: 6 }}>
             <span style={{ width: 9, height: 9, borderRadius: 3, background: OTA_COLORS[c.channel] || OTA_COLORS.Other }} />{c.channel}
-            <span style={{ marginLeft: "auto", fontSize: 12.5, color: roasColor(c.total.roas), fontWeight: 700 }}>{c.total.roas != null ? `${c.total.roas.toFixed(1)}:1` : "—"}</span>
+            <span style={{ marginLeft: "auto", fontSize: 13, color: roasColor(c.total.roas), fontWeight: 700 }}>{c.total.roas != null ? `${c.total.roas.toFixed(1)}:1` : "—"}</span>
           </div>
           <div style={{ overflowX: "auto" }}>
-            <table className="ui" style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, whiteSpace: "nowrap" }}>
+            <table className="ui" style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, whiteSpace: "nowrap" }}>
               <thead>
-                <tr style={{ color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
+                <tr style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .3, textAlign: "right" }}>
                   <th style={{ padding: "6px 9px", textAlign: "left", borderBottom: `2px solid ${C.border}` }}>Month</th>
                   <th style={{ padding: "6px 9px", borderBottom: `2px solid ${C.border}` }}>Spend</th>
                   <th style={{ padding: "6px 9px", borderBottom: `2px solid ${C.border}` }}>Revenue</th>
@@ -2934,7 +2937,7 @@ function AdPanel({ ads, color }) {
           </div>
         </div>
       ))}
-      <div className="ui" style={{ fontSize: 11.5, color: C.muted, display: "flex", gap: 14, flexWrap: "wrap", marginTop: 2 }}>
+      <div className="ui" style={{ fontSize: 12, color: C.muted, display: "flex", gap: 14, flexWrap: "wrap", marginTop: 2 }}>
         <span><span style={{ color: roasColor(1) }}>●</span> below 2:1 break-even</span>
         <span><span style={{ color: roasColor(4) }}>●</span> 2–8:1 (above break-even, below 8:1 floor)</span>
         <span><span style={{ color: roasColor(10) }}>●</span> 8:1+ (target 10–12:1)</span>
@@ -2953,7 +2956,7 @@ function AdPage({ model }) {
         <div key={p.id} style={{ marginBottom: 18 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0 10px" }}>
             <span style={{ width: 13, height: 13, borderRadius: 4, background: p.color }} />
-            <span style={{ fontFamily: "Georgia,serif", fontSize: 20, fontWeight: 700 }}>{p.name}</span>
+            <span style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700 }}>{p.name}</span>
           </div>
           <AdPanel ads={deriveAds(model, p.id)} color={p.color} />
         </div>
@@ -3026,7 +3029,7 @@ function UnitsPage({ model, setModel, canEdit }) {
   return (
     <div>
       <SectionTitle sub="Occupancy = booked nights ÷ available unit-nights. This roster sets the denominator, counted day by day — so a unit that leaves mid-month counts only for the days it was live.">Units</SectionTitle>
-      {!canEdit && <div className="ui" style={{ marginBottom: 14, padding: "9px 12px", borderRadius: 9, background: "#f4f6f8", border: `1px solid ${C.border}`, fontSize: 12.5, color: C.sub }}>View-only — unlock editing to change the roster.</div>}
+      {!canEdit && <div className="ui" style={{ marginBottom: 14, padding: "9px 12px", borderRadius: 9, background: "#f4f6f8", border: `1px solid ${C.border}`, fontSize: 13, color: C.sub }}>View-only — unlock editing to change the roster.</div>}
       <div style={{ display: "grid", gap: 14 }}>
         {PROPERTIES.map((p) => {
           const r = roster[p.id] || DEFAULT_ROSTER[p.id] || { mode: "flat", flat: p.units };
@@ -3043,7 +3046,7 @@ function UnitsPage({ model, setModel, canEdit }) {
                 </div>
               ) : (
                 <div>
-                  <div className="ui" style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr 40px", gap: 8, fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .5, marginBottom: 6 }}>
+                  <div className="ui" style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr 40px", gap: 8, fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .5, marginBottom: 6 }}>
                     <span>Unit</span><span>Online from</span><span>Offline after</span><span />
                   </div>
                   <div style={{ display: "grid", gap: 6 }}>
@@ -3064,7 +3067,7 @@ function UnitsPage({ model, setModel, canEdit }) {
                     style={{ ...inp, cursor: "pointer", marginTop: 9, color: C.sub, display: "flex", alignItems: "center", gap: 6 }}><Plus size={12} /> Add unit</button>}
                 </div>
               )}
-              <div className="ui" style={{ marginTop: 10, fontSize: 11.5, color: C.muted, borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
+              <div className="ui" style={{ marginTop: 10, fontSize: 12, color: C.muted, borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
                 Available unit-nights: {[0, 1, 2].map((back) => {
                   const dt = new Date(now.getFullYear(), now.getMonth() - back, 1);
                   return `${MONTHS[dt.getMonth()]} ${dt.getFullYear()} = ${availUnitNights(p.id, dt.getFullYear(), dt.getMonth(), model)}`;
@@ -3098,11 +3101,11 @@ function FreshnessPage({ model }) {
             const mismatch = new Set(months).size > 1;
             return (
               <Panel key={p.id} title={p.name}>
-                {mismatch && <div className="ui" style={{ marginBottom: 9, padding: "8px 11px", borderRadius: 9, background: "#fff7e8", border: "1px solid #f3e2bf", fontSize: 12.5, color: "#8a6520" }}>
+                {mismatch && <div className="ui" style={{ marginBottom: 9, padding: "8px 11px", borderRadius: 9, background: "#fff7e8", border: "1px solid #f3e2bf", fontSize: 13, color: "#8a6520" }}>
                   ⚠ Reports cover different periods — the older one is likely stale. Re-pull it so both cover the same date.
                 </div>}
                 <table className="ui" style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
-                  <thead><tr style={{ textAlign: "left", color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .5 }}>
+                  <thead><tr style={{ textAlign: "left", color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .5 }}>
                     <th style={{ padding: "5px 8px" }}>Report</th><th style={{ padding: "5px 8px" }}>Covers through</th><th style={{ padding: "5px 8px" }}>Uploaded</th><th style={{ padding: "5px 8px" }}>File</th>
                   </tr></thead>
                   <tbody>
@@ -3114,7 +3117,7 @@ function FreshnessPage({ model }) {
                           <td style={{ padding: "6px 8px", fontWeight: 600 }}>{r.report}</td>
                           <td style={{ padding: "6px 8px" }}>{monthLabel(r.latestMonth)}</td>
                           <td style={{ padding: "6px 8px", color: stale ? C.bad : C.sub, fontWeight: stale ? 700 : 400 }}>{age === 0 ? "today" : `${age}d ago`}{stale ? " ⚠" : ""}</td>
-                          <td style={{ padding: "6px 8px", color: C.muted, fontSize: 11.5, maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.file}</td>
+                          <td style={{ padding: "6px 8px", color: C.muted, fontSize: 12, maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.file}</td>
                         </tr>
                       );
                     })}
@@ -3201,8 +3204,8 @@ function DailyChangesPanel({ logs, accent, liveOnly, combined }) {
 
   const big = (label, v, sub, forceTone) => (
     <div style={{ minWidth: 120 }}>
-      <div style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>{label}</div>
-      <div style={{ fontFamily: "Georgia,serif", fontSize: 22, fontWeight: 700, color: forceTone || (v == null ? C.muted : tone(v)) }}>{sgn(v)}</div>
+      <div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>{label}</div>
+      <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700, color: forceTone || (v == null ? C.muted : tone(v)) }}>{sgn(v)}</div>
       {sub ? <div style={{ fontSize: 11, color: C.muted }}>{sub}</div> : null}
     </div>
   );
@@ -3227,14 +3230,14 @@ function DailyChangesPanel({ logs, accent, liveOnly, combined }) {
   const th = { padding: "5px 8px", textAlign: "left" }, thR = { ...th, textAlign: "right" }, td = { padding: "6px 8px", borderTop: `1px solid ${C.track}`, verticalAlign: "top" }, tdR = { ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" };
 
   return (
-    <Panel title="Daily changes — what each report moved" right={<span className="ui" style={{ fontSize: 11.5, color: C.muted }}>{rows.length} report day{rows.length === 1 ? "" : "s"}{combined ? ` · ${combined}` : ""}</span>}>
+    <Panel title="Daily changes — what each report moved" right={<span className="ui" style={{ fontSize: 12, color: C.muted }}>{rows.length} report day{rows.length === 1 ? "" : "s"}{combined ? ` · ${combined}` : ""}</span>}>
       {liveOnly && <AllUnitsNote />}
-      <div className="ui" style={{ fontSize: 12.5, color: C.sub, marginBottom: 12, lineHeight: 1.5 }}>
+      <div className="ui" style={{ fontSize: 13, color: C.sub, marginBottom: 12, lineHeight: 1.5 }}>
         Each report is compared with the one before it. A row is the net effect of new bookings, cancellations and rate changes that day, grouped by the month the stay falls in — not revenue earned that day. A gap between report dates (weekends, missed runs) rolls into the next row.
       </div>
       <div className="ui" style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
         {RUNLOG_RANGES.map((r) => btn(range === r.id, () => setRange(r.id), r.label))}
-        <select value={month} onChange={(e) => setMonth(e.target.value)} style={{ marginLeft: 6, fontSize: 12.5, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
+        <select value={month} onChange={(e) => setMonth(e.target.value)} style={{ marginLeft: 6, fontSize: 13, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
           <option value="all">All stay months</option>
           {stayMonths.map((k) => <option key={k} value={k}>Stays in {mLab(k)}</option>)}
         </select>
@@ -3246,23 +3249,23 @@ function DailyChangesPanel({ logs, accent, liveOnly, combined }) {
             {big("Last 7 days", d7.v, `${sgnN(d7.n)} nights · ${d7.c} report${d7.c === 1 ? "" : "s"}${d7.g ? " · gross*" : ""}`)}
             {big("Last 30 days", d30.v, `${sgnN(d30.n)} nights · ${d30.c} report${d30.c === 1 ? "" : "s"}${d30.g ? " · gross*" : ""}`)}
             <div style={{ minWidth: 120 }}>
-              <div style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Days up / down</div>
-              <div style={{ fontFamily: "Georgia,serif", fontSize: 22, fontWeight: 700 }}><span style={{ color: C.good }}>{rows.filter((r) => r.v > 0).length}</span> <span style={{ color: C.faint }}>/</span> <span style={{ color: C.bad }}>{rows.filter((r) => r.v < 0).length}</span></div>
+              <div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Days up / down</div>
+              <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700 }}><span style={{ color: C.good }}>{rows.filter((r) => r.v > 0).length}</span> <span style={{ color: C.faint }}>/</span> <span style={{ color: C.bad }}>{rows.filter((r) => r.v < 0).length}</span></div>
               <div style={{ fontSize: 11, color: C.muted }}>in this range</div>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={190}>
             <BarChart data={chart} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 10.5, fill: C.muted }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={18} />
+              <CartesianGrid stroke={C.track} vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={18} />
               <YAxis tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => (v === 0 ? "0" : (v > 0 ? "+" : "−") + "$" + (Math.abs(v) / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1) + "k")} />
               <Tooltip content={<Tip />} cursor={{ fill: "rgba(0,0,0,.035)" }} />
               <ReferenceLine y={0} stroke={C.borderStrong} />
               <Bar dataKey="v" radius={[4, 4, 0, 0]} maxBarSize={26} isAnimationActive={false}>{chart.map((r) => <Cell key={r.date} fill={r.v < 0 ? C.bad : color} fillOpacity={r.grossOnly ? .45 : .9} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
-          <table className="ui" style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse", marginTop: 10 }}>
-            <thead><tr style={{ color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .5 }}>
+          <table className="ui" style={{ width: "100%", fontSize: 13, borderCollapse: "collapse", marginTop: 10 }}>
+            <thead><tr style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .5 }}>
               <th style={th}>Report</th><th style={th}>Since</th><th style={thR}>Revenue</th><th style={thR}>Nights</th>
               {month === "all" && <th style={th}>By stay month</th>}<th style={th}>By channel</th></tr></thead>
             <tbody>
@@ -3336,12 +3339,12 @@ function StayPatternsPanel({ d }) {
   const arrow = (x) => x == null ? null : `${x >= 0 ? "▲" : "▼"} ${Math.abs(x * 100).toFixed(0)}% vs last year`;
   const fmtD = (v) => v == null ? "—" : Math.round(v) + "d";
   const big = (label, val, sub) => (
-    <div><div style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>{label}</div>
-      <div style={{ fontFamily: "Georgia,serif", fontSize: 22, fontWeight: 700 }}>{val}</div>
+    <div><div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>{label}</div>
+      <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700 }}>{val}</div>
       {sub ? <div style={{ fontSize: 11, color: C.muted }}>{sub}</div> : null}</div>
   );
   return (
-    <Panel title="Booking window & length of stay" right={<span className="ui" style={{ fontSize: 11.5, color: C.muted }}>{fallback ? "all months on file" : "last 12 completed months · by check-in month"}</span>}>
+    <Panel title="Booking window & length of stay" right={<span className="ui" style={{ fontSize: 12, color: C.muted }}>{fallback ? "all months on file" : "last 12 completed months · by check-in month"}</span>}>
       {d?.liveOnly && <AllUnitsNote />}
       <div className="ui" style={{ display: "flex", gap: 26, marginBottom: 14, flexWrap: "wrap" }}>
         {big("Avg stay", avgLos != null ? avgLos.toFixed(1) + " nights" : "—")}
@@ -3357,8 +3360,8 @@ function StayPatternsPanel({ d }) {
           <div className="ui" style={{ fontSize: 12, fontWeight: 700, color: C.sub, marginBottom: 6 }}>By check-in month — booking window (bars) and average stay (line)</div>
           <ResponsiveContainer width="100%" height={220}>
             <ComposedChart data={trend} margin={{ top: 14, right: 4, left: -14, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 10.5, fill: C.muted }} axisLine={false} tickLine={false} />
+              <CartesianGrid stroke={C.track} vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} />
               <YAxis yAxisId="d" tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => v + "d"} />
               <YAxis yAxisId="n" orientation="right" tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} domain={[0, (max) => Math.max(3, Math.ceil(max + 0.5))]} tickFormatter={(v) => v + "n"} />
               <Tooltip contentStyle={{ borderRadius: 10, fontSize: 12 }} formatter={(v, name) => v == null ? "—" : /stay/i.test(name) ? v.toFixed(2) + " nights" : Math.round(v) + " days"} />
@@ -3400,7 +3403,7 @@ function StayPatternsPanel({ d }) {
           <div className="ui" style={{ fontSize: 12, fontWeight: 700, color: C.sub, marginBottom: 6 }}>How far ahead guests book</div>
           <ResponsiveContainer width="100%" height={190}>
             <BarChart data={leadData} margin={{ top: 4, right: 6, left: -14, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+              <CartesianGrid stroke={C.track} vertical={false} />
               <XAxis dataKey="name" tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} interval={0} angle={-30} textAnchor="end" height={48} />
               <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
               <Tooltip formatter={(v) => v + " bookings"} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
@@ -3412,7 +3415,7 @@ function StayPatternsPanel({ d }) {
           <div className="ui" style={{ fontSize: 12, fontWeight: 700, color: C.sub, marginBottom: 6 }}>Length of stay</div>
           <ResponsiveContainer width="100%" height={190}>
             <BarChart data={losData} margin={{ top: 4, right: 6, left: -14, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+              <CartesianGrid stroke={C.track} vertical={false} />
               <XAxis dataKey="name" tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} interval={0} angle={-30} textAnchor="end" height={48} />
               <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
               <Tooltip formatter={(v) => v + " bookings"} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
@@ -3421,7 +3424,7 @@ function StayPatternsPanel({ d }) {
           </ResponsiveContainer>
         </div>
       </div>
-      <div className="ui" style={{ fontSize: 11.5, color: C.muted, marginTop: 8, lineHeight: 1.5 }}>
+      <div className="ui" style={{ fontSize: 12, color: C.muted, marginTop: 8, lineHeight: 1.5 }}>
         Cancellations and no-shows are left out{agg.longStays ? `, as are ${agg.longStays} monthly stay${agg.longStays === 1 ? "" : "s"} of 30+ nights` : ""}. "Typical" is the median guest — a few bookings made months ahead pull the average up. The current and upcoming months are left out until they finish, since only early bookers are on the books so far.
       </div>
     </Panel>
@@ -3448,14 +3451,14 @@ function PickupPanel({ d }) {
   return (
     <Panel title={`Pace & pickup — ${MONTHS[now.getMonth()]} ${now.getFullYear()}`}>
       {d?.liveOnly && <AllUnitsNote />}
-      <div className="ui" style={{ fontSize: 12.5, color: C.sub, marginBottom: 10 }}>
+      <div className="ui" style={{ fontSize: 13, color: C.sub, marginBottom: 10 }}>
         Nights on the books, accumulating from the earliest bookings to the latest.
         {ly ? <> Same month last year for comparison — <b style={{ color: dl >= 0 ? C.good : C.bad }}>{dl != null ? (dl >= 0 ? "▲ " : "▼ ") + Math.abs(dl * 100).toFixed(0) + "%" : "—"}</b> vs last year.</> : " No prior-year data for this month yet."}
       </div>
       <ResponsiveContainer width="100%" height={230}>
         <ComposedChart data={data} margin={{ top: 6, right: 8, left: -10, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
-          <XAxis dataKey="name" tick={{ fontSize: 10.5, fill: C.muted }} axisLine={false} tickLine={false} />
+          <CartesianGrid stroke={C.track} vertical={false} />
+          <XAxis dataKey="name" tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} />
           <YAxis tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} />
           <Tooltip formatter={(v) => v == null ? "—" : v + " nights"} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
@@ -3494,13 +3497,13 @@ function ChannelProfitPanel({ d }) {
       <div className="ui" style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
         <button onClick={() => setScope(monthKeys.includes(curKey) ? curKey : monthKeys[monthKeys.length - 1])} style={{ fontSize: 12, fontWeight: 600, padding: "5px 10px", borderRadius: 7, cursor: "pointer", border: `1px solid ${scope !== "all" ? accent : C.border}`, background: scope !== "all" ? accent : "#fff", color: scope !== "all" ? "#fff" : C.sub }}>By month</button>
         <button onClick={() => setScope("all")} style={{ fontSize: 12, fontWeight: 600, padding: "5px 10px", borderRadius: 7, cursor: "pointer", border: `1px solid ${scope === "all" ? accent : C.border}`, background: scope === "all" ? accent : "#fff", color: scope === "all" ? "#fff" : C.sub }}>All time</button>
-        {scope !== "all" && <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ fontSize: 12.5, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
+        {scope !== "all" && <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ fontSize: 13, padding: "5px 8px", borderRadius: 7, border: `1px solid ${C.border}`, background: "#fff", color: C.ink, cursor: "pointer" }}>
           {monthKeys.slice().reverse().map((k) => <option key={k} value={k}>{mLabel(k)}</option>)}
         </select>}
-        <span style={{ marginLeft: "auto", fontSize: 12.5, color: C.sub }}>Blended commission <b style={{ color: C.bad }}>{(blended * 100).toFixed(1)}%</b> · lost to fees <b>{fmtMoney(totFee)}</b></span>
+        <span style={{ marginLeft: "auto", fontSize: 13, color: C.sub }}>Blended commission <b style={{ color: C.bad }}>{(blended * 100).toFixed(1)}%</b> · lost to fees <b>{fmtMoney(totFee)}</b></span>
       </div>
       <table className="ui" style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
-        <thead><tr style={{ textAlign: "left", color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .5 }}>
+        <thead><tr style={{ textAlign: "left", color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .5 }}>
           <th style={{ padding: "5px 8px" }}>Channel</th><th style={{ padding: "5px 8px", textAlign: "right" }}>Gross</th>
           <th style={{ padding: "5px 8px", textAlign: "right" }}>Rate</th><th style={{ padding: "5px 8px", textAlign: "right" }}>Commission</th>
           <th style={{ padding: "5px 8px", textAlign: "right" }}>Net</th><th style={{ padding: "5px 8px", textAlign: "right" }}>% of net</th>
@@ -3526,7 +3529,7 @@ function ChannelProfitPanel({ d }) {
           </tr>
         </tbody>
       </table>
-      <div className="ui" style={{ marginTop: 9, fontSize: 11.5, color: C.muted }}>Rates: Airbnb 15.5% · Booking.com 22% · Expedia 18% · Vrbo 8% · Direct 3% (card processing). Edit in CHANNEL_COST.</div>
+      <div className="ui" style={{ marginTop: 9, fontSize: 12, color: C.muted }}>Rates: Airbnb 15.5% · Booking.com 22% · Expedia 18% · Vrbo 8% · Direct 3% (card processing). Edit in CHANNEL_COST.</div>
     </Panel>
   );
 }
@@ -3552,23 +3555,23 @@ function BudgetPanel({ d, model, setModel, canEdit }) {
   return (
     <Panel title="Budget vs actual — revenue">
       <div className="ui" style={{ display: "flex", gap: 22, marginBottom: 12, flexWrap: "wrap" }}>
-        <div><div style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Actual to date</div><div style={{ fontFamily: "Georgia,serif", fontSize: 22, fontWeight: 700 }}>{fmtMoney(totA)}</div></div>
-        <div><div style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Budget to date</div><div style={{ fontFamily: "Georgia,serif", fontSize: 22, fontWeight: 700 }}>{fmtMoney(totB)}</div></div>
-        <div><div style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Variance</div><div style={{ fontFamily: "Georgia,serif", fontSize: 22, fontWeight: 700, color: totVar >= 0 ? C.good : C.bad }}>{totVar != null ? (totVar >= 0 ? "+" : "") + (totVar * 100).toFixed(1) + "%" : "—"}</div></div>
+        <div><div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Actual to date</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700 }}>{fmtMoney(totA)}</div></div>
+        <div><div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Budget to date</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700 }}>{fmtMoney(totB)}</div></div>
+        <div><div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .5 }}>Variance</div><div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700, color: totVar >= 0 ? C.good : C.bad }}>{totVar != null ? (totVar >= 0 ? "+" : "") + (totVar * 100).toFixed(1) + "%" : "—"}</div></div>
       </div>
       <ResponsiveContainer width="100%" height={230}>
         <ComposedChart data={data} margin={{ top: 6, right: 8, left: -6, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+          <CartesianGrid stroke={C.track} vertical={false} />
           <XAxis dataKey="name" height={42} interval={0} tick={<ValueTick data={data} valueKey="actual" metric="revenue" />} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => "$" + (v / 1000).toFixed(0) + "k"} />
+          <YAxis hide tick={{ fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => "$" + (v / 1000).toFixed(0) + "k"} />
           <Tooltip formatter={(v) => v == null ? "—" : fmtMoney(v)} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="budget" fill="#c9d0da" radius={[5, 5, 0, 0]} name="Budget" />
           <Bar dataKey="actual" fill={d.meta.color} radius={[5, 5, 0, 0]} name="Actual" />
         </ComposedChart>
       </ResponsiveContainer>
-      <table className="ui" style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse", marginTop: 10 }}>
-        <thead><tr style={{ textAlign: "left", color: C.muted, fontSize: 10.5, textTransform: "uppercase", letterSpacing: .5 }}>
+      <table className="ui" style={{ width: "100%", fontSize: 13, borderCollapse: "collapse", marginTop: 10 }}>
+        <thead><tr style={{ textAlign: "left", color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: .5 }}>
           <th style={{ padding: "4px 8px" }}>Month</th><th style={{ padding: "4px 8px", textAlign: "right" }}>Budget</th>
           <th style={{ padding: "4px 8px", textAlign: "right" }}>Actual</th><th style={{ padding: "4px 8px", textAlign: "right" }}>Variance</th>
         </tr></thead>
@@ -3581,7 +3584,7 @@ function BudgetPanel({ d, model, setModel, canEdit }) {
           </tr>
         ))}</tbody>
       </table>
-      <div className="ui" style={{ marginTop: 9, fontSize: 11.5, color: C.muted }}>Budget from the Outpost Fort Worth LLC P&L. Note the P&L books rental income (incl. fees) while the dashboard tracks room revenue, so expect a few % difference.</div>
+      <div className="ui" style={{ marginTop: 9, fontSize: 12, color: C.muted }}>Budget from the Outpost Fort Worth LLC P&L. Note the P&L books rental income (incl. fees) while the dashboard tracks room revenue, so expect a few % difference.</div>
     </Panel>
   );
 }
@@ -3598,13 +3601,13 @@ function BackupPanel({ setModel, canEdit }) {
   };
   return (
     <Panel title="Backups & restore">
-      <div className="ui" style={{ fontSize: 12.5, color: C.sub, marginBottom: 10 }}>
+      <div className="ui" style={{ fontSize: 13, color: C.sub, marginBottom: 10 }}>
         A snapshot of the shared data is saved automatically before each change. If something goes wrong, restore the most recent good one.
       </div>
-      <button onClick={load} disabled={!canEdit} style={{ fontSize: 12.5, fontWeight: 600, padding: "6px 12px", borderRadius: 8, cursor: canEdit ? "pointer" : "not-allowed", border: `1px solid ${C.border}`, background: "#fff", color: C.sub }}>
+      <button onClick={load} disabled={!canEdit} style={{ fontSize: 13, fontWeight: 600, padding: "6px 12px", borderRadius: 8, cursor: canEdit ? "pointer" : "not-allowed", border: `1px solid ${C.border}`, background: "#fff", color: C.sub }}>
         {list ? "Refresh list" : "Show available backups"}
       </button>
-      {msg && <div className="ui" style={{ marginTop: 9, fontSize: 12.5, color: C.muted }}>{msg}</div>}
+      {msg && <div className="ui" style={{ marginTop: 9, fontSize: 13, color: C.muted }}>{msg}</div>}
       {list && list.length > 0 && (
         <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
           {list.map((id) => (
@@ -3683,7 +3686,7 @@ function AskPage({ model }) {
       <SectionTitle sub="Ask anything about your numbers — pricing, anomalies, what to do next">Ask the Board</SectionTitle>
       <Panel title="Conversation" style={{ minHeight: 420 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12, minHeight: 300, marginBottom: 14 }}>
-          {!msgs.length && <div className="ui" style={{ color: C.faint, fontSize: 13.5 }}>Try: "Which property is bleeding the most revenue vs last year and why?" · "Where should I cut rates this week?" · "Who's most OTA-dependent?"</div>}
+          {!msgs.length && <div className="ui" style={{ color: C.faint, fontSize: 14 }}>Try: "Which property is bleeding the most revenue vs last year and why?" · "Where should I cut rates this week?" · "Who's most OTA-dependent?"</div>}
           {msgs.map((m, i) => (
             <div key={i} className="ui" style={{ alignSelf: m.role === "user" ? "flex-end" : "flex-start", maxWidth: "82%", background: m.role === "user" ? C.slate : "#f4f6f8", color: m.role === "user" ? "#fff" : C.ink, padding: "11px 15px", borderRadius: 13, fontSize: 14, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{m.content}</div>
           ))}
@@ -3758,10 +3761,10 @@ function Events({ model, setModel, onFiles }) {
                   <div key={i} className="ui" style={{ display: "flex", gap: 11, padding: "10px 12px", borderRadius: 10, background: "#f8f9fb", border: `1px solid ${C.track}` }}>
                     <div style={{ width: 60, flexShrink: 0, fontSize: 12, fontWeight: 700, color: C.sub }}>{e.date ? new Date(e.date + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"}</div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: 13.5 }}>{e.name}</div>
+                      <div style={{ fontWeight: 600, fontSize: 14 }}>{e.name}</div>
                       <div style={{ fontSize: 12, color: C.muted }}>{e.venue}</div>
                     </div>
-                    <span style={{ alignSelf: "center", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", color: impactColor(e.impact), border: `1px solid ${impactColor(e.impact)}`, borderRadius: 6, padding: "2px 7px" }}>{e.impact || "med"}</span>
+                    <span style={{ alignSelf: "center", fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: impactColor(e.impact), border: `1px solid ${impactColor(e.impact)}`, borderRadius: 6, padding: "2px 7px" }}>{e.impact || "med"}</span>
                   </div>
                 ))}
               </div>}
@@ -3772,7 +3775,7 @@ function Events({ model, setModel, onFiles }) {
   );
 }
 
-const btnSm = { background: "#243244", color: "#fff", border: "none", borderRadius: 8, padding: "7px 12px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 };
+const btnSm = { background: "#243244", color: "#fff", border: "none", borderRadius: 8, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 };
 
 /* ---------------- DATA AUDIT ---------------- */
 function AuditPage({ model, setModel }) {
@@ -3816,7 +3819,7 @@ function AuditPage({ model, setModel }) {
       <div style={{ marginBottom: 16 }}><BackupPanel setModel={setModel} canEdit={true} /></div>
 
       <Panel title="Edit mode" style={{ marginBottom: 16 }}>
-        <div className="ui" style={{ fontSize: 13.5, lineHeight: 1.7, color: C.sub }}>
+        <div className="ui" style={{ fontSize: 14, lineHeight: 1.7, color: C.sub }}>
           Type a new <b>Revenue</b> or <b>Occupancy %</b> in any cell below and press Enter (or click away) — it saves instantly and recalculates ADR, RevPAR, goals, forecasts, and the charts everywhere. Use this to correct a wrong figure or fill in a month before presenting. ADR and RevPAR are computed for you. All 12 months of {year} are listed for each property so you can fill any gap.
         </div>
       </Panel>
@@ -3826,11 +3829,11 @@ function AuditPage({ model, setModel }) {
         const existing = d.series.map((s) => s.key);
         const monthKeys = [...new Set([...existing, ...Array.from({ length: 12 }, (_, i) => mkey(year, i))])].sort();
         return (
-          <div key={d.pid} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, marginBottom: 12, borderLeft: `4px solid ${d.meta.color}`, overflow: "hidden" }}>
+          <div key={d.pid} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, marginBottom: 12, borderLeft: `4px solid ${d.meta.color}`, overflow: "hidden" }}>
             <div className="ui" onClick={() => setOpenProp(isOpen ? null : d.pid)} style={{ cursor: "pointer", padding: "14px 18px", display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ width: 11, height: 11, borderRadius: 11, background: d.meta.color }} />
               <span style={{ fontWeight: 700, color: C.ink }}>{d.meta.name}</span>
-              <span style={{ fontSize: 12.5, color: C.muted }}>· {d.meta.units} units · {year} YTD {fmtMoney(d.ytd)}</span>
+              <span style={{ fontSize: 13, color: C.muted }}>· {d.meta.units} units · {year} YTD {fmtMoney(d.ytd)}</span>
               <ChevronRight size={17} style={{ marginLeft: "auto", color: C.faint, transform: isOpen ? "rotate(90deg)" : "none", transition: "transform .15s" }} />
             </div>
             {isOpen && (
@@ -3880,7 +3883,7 @@ function AuditPage({ model, setModel }) {
                     <div className="ui" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: .4, color: C.muted, marginBottom: 6 }}>Channel revenue on file</div>
                     <div className="ui" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                       {d.ota.sort((a, b) => b.value - a.value).map((o) => (
-                        <span key={o.name} style={{ fontSize: 12.5, padding: "4px 10px", borderRadius: 8, background: "#f4f6f8", display: "flex", alignItems: "center", gap: 6 }}>
+                        <span key={o.name} style={{ fontSize: 13, padding: "4px 10px", borderRadius: 8, background: "#f4f6f8", display: "flex", alignItems: "center", gap: 6 }}>
                           <span style={{ width: 9, height: 9, borderRadius: 3, background: OTA_COLORS[o.name] || OTA_COLORS.Other }} />{o.name}: {fmtMoney(o.value)}
                         </span>
                       ))}
@@ -3951,7 +3954,7 @@ function SalesPipeline({ model, setModel }) {
   })();
 
   const field = (k, label, props = {}) => (
-    <label className="ui" style={{ fontSize: 11.5, color: C.muted, display: "block" }}>{label}
+    <label className="ui" style={{ fontSize: 12, color: C.muted, display: "block" }}>{label}
       <input value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} {...props}
         style={{ width: "100%", marginTop: 3, fontSize: 13, padding: "7px 9px", borderRadius: 7, border: `1px solid ${C.border}`, boxSizing: "border-box" }} />
     </label>
@@ -3960,8 +3963,8 @@ function SalesPipeline({ model, setModel }) {
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}>
-        <div><h1 style={{ fontFamily: "Georgia,serif", fontSize: 28, fontWeight: 700, margin: 0 }}>Sales Pipeline</h1>
-          <div className="ui" style={{ color: C.muted, fontSize: 13.5 }}>Group, corporate & convention bookings across the portfolio</div></div>
+        <div><h1 style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 28, fontWeight: 700, margin: 0 }}>Sales Pipeline</h1>
+          <div className="ui" style={{ color: C.muted, fontSize: 14 }}>Group, corporate & convention bookings across the portfolio</div></div>
         <button className="ui" onClick={() => { setForm(blank); setAdding(true); }} style={{ ...btnSm, marginLeft: "auto" }}><Plus size={14} /> New deal</button>
       </div>
 
@@ -3978,7 +3981,7 @@ function SalesPipeline({ model, setModel }) {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
             {field("company", "Company / group")}
             {field("contact", "Contact")}
-            <label className="ui" style={{ fontSize: 11.5, color: C.muted, display: "block" }}>Property
+            <label className="ui" style={{ fontSize: 12, color: C.muted, display: "block" }}>Property
               <select value={form.property} onChange={(e) => setForm({ ...form, property: e.target.value })} style={{ width: "100%", marginTop: 3, fontSize: 13, padding: "7px 9px", borderRadius: 7, border: `1px solid ${C.border}` }}>
                 {PROPERTIES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
@@ -3986,7 +3989,7 @@ function SalesPipeline({ model, setModel }) {
             {field("value", "Est. value ($)", { type: "number" })}
             {field("nights", "Room nights", { type: "number" })}
             {field("arrival", "Arrival date", { type: "date" })}
-            <label className="ui" style={{ fontSize: 11.5, color: C.muted, display: "block" }}>Stage
+            <label className="ui" style={{ fontSize: 12, color: C.muted, display: "block" }}>Stage
               <select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })} style={{ width: "100%", marginTop: 3, fontSize: 13, padding: "7px 9px", borderRadius: 7, border: `1px solid ${C.border}` }}>
                 {DEAL_STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
               </select>
@@ -3995,7 +3998,7 @@ function SalesPipeline({ model, setModel }) {
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             <button onClick={submit} style={btnSm}>Save deal</button>
-            <button onClick={() => setAdding(false)} className="ui" style={{ fontSize: 12.5, padding: "7px 12px", borderRadius: 8, border: `1px solid ${C.border}`, background: "#fff", cursor: "pointer" }}>Cancel</button>
+            <button onClick={() => setAdding(false)} className="ui" style={{ fontSize: 13, padding: "7px 12px", borderRadius: 8, border: `1px solid ${C.border}`, background: "#fff", cursor: "pointer" }}>Cancel</button>
           </div>
         </Panel>
       )}
@@ -4008,7 +4011,7 @@ function SalesPipeline({ model, setModel }) {
             <div key={stage.id} style={{ background: "#f4f5f7", borderRadius: 12, padding: 10, minHeight: 120 }}>
               <div className="ui" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 8, background: stage.color }} />
-                <span style={{ fontWeight: 700, fontSize: 12.5 }}>{stage.label}</span>
+                <span style={{ fontWeight: 700, fontSize: 13 }}>{stage.label}</span>
                 <span style={{ marginLeft: "auto", fontSize: 11, color: C.muted }}>{col.length} · {fmtMoney(sum)}</span>
               </div>
               <div style={{ display: "grid", gap: 8 }}>
@@ -4026,7 +4029,7 @@ function SalesPipeline({ model, setModel }) {
                       <span style={{ fontWeight: 700 }}>{fmtMoney(d.value)}</span>
                       {d.nights ? <span style={{ color: C.muted }}>{d.nights} nts</span> : null}
                     </div>
-                    {d.arrival && <div className="ui" style={{ fontSize: 10.5, color: C.faint, marginTop: 3 }}>Arrives {d.arrival}</div>}
+                    {d.arrival && <div className="ui" style={{ fontSize: 11, color: C.faint, marginTop: 3 }}>Arrives {d.arrival}</div>}
                     <select value={d.stage} onChange={(e) => move(d, e.target.value)} className="ui" style={{ width: "100%", marginTop: 7, fontSize: 11, padding: "4px 6px", borderRadius: 6, border: `1px solid ${C.border}`, color: C.sub }}>
                       {DEAL_STAGES.map((s) => <option key={s.id} value={s.id}>Move to: {s.label}</option>)}
                     </select>
@@ -4046,8 +4049,8 @@ const iconBtn = { background: "transparent", border: "none", cursor: "pointer", 
 function FunnelStat({ label, value, sub, good }) {
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, padding: "14px 16px" }}>
-      <div className="ui" style={{ fontSize: 10.5, color: C.muted, textTransform: "uppercase", letterSpacing: .3, fontWeight: 700 }}>{label}</div>
-      <div style={{ fontFamily: "Georgia,serif", fontSize: 22, fontWeight: 700, marginTop: 6, color: good ? C.good : C.ink }}>{value}</div>
+      <div className="ui" style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: .3, fontWeight: 700 }}>{label}</div>
+      <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 22, fontWeight: 700, marginTop: 6, color: good ? C.good : C.ink }}>{value}</div>
       {sub && <div className="ui" style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>{sub}</div>}
     </div>
   );
@@ -4073,7 +4076,7 @@ function SlackDigest({ model, propIds }) {
   return (
     <Panel title="Slack digest" right={<button className="ui" onClick={send} disabled={busy} style={btnSm}>{busy ? <Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> : <Sparkles size={13} />} Send now</button>}>
       <div className="ui" style={{ fontSize: 13, color: C.sub }}>Push a one-tap summary of today's numbers to your team's Slack channel.</div>
-      {msg && <div className="ui" style={{ marginTop: 8, fontSize: 12.5, color: msg.ok ? C.good : C.bad }}>{msg.text}</div>}
+      {msg && <div className="ui" style={{ marginTop: 8, fontSize: 13, color: msg.ok ? C.good : C.bad }}>{msg.text}</div>}
     </Panel>
   );
 }
@@ -4087,7 +4090,7 @@ function wcHeat(occ) {
   return `rgb(${r},${g},${b})`;
 }
 function scopeBtn(active, color) {
-  return { background: active ? color : "#fff", color: active ? "#fff" : C.sub, border: `1px solid ${active ? color : C.border}`, borderRadius: 8, padding: "7px 13px", fontSize: 12.5, fontWeight: 600, cursor: "pointer" };
+  return { background: active ? color : "#fff", color: active ? "#fff" : C.sub, border: `1px solid ${active ? color : C.border}`, borderRadius: 8, padding: "7px 13px", fontSize: 13, fontWeight: 600, cursor: "pointer" };
 }
 function WorldCupPage({ model, onUpload }) {
   const [scope, setScope] = useState("all");
@@ -4123,9 +4126,9 @@ function WorldCupPage({ model, onUpload }) {
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
         <Trophy size={26} style={{ color: "#f0b21b" }} />
-        <h1 style={{ fontFamily: "Georgia, serif", fontSize: 28, fontWeight: 700, margin: 0 }}>World Cup 2026</h1>
+        <h1 style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 28, fontWeight: 700, margin: 0 }}>World Cup 2026</h1>
       </div>
-      <div className="ui" style={{ color: C.muted, fontSize: 13.5, marginBottom: 16 }}>June 12 – July 15 · AT&T Stadium (Arlington) hosts 9 matches incl. the July 14 semifinal</div>
+      <div className="ui" style={{ color: C.muted, fontSize: 14, marginBottom: 16 }}>June 12 – July 15 · AT&T Stadium (Arlington) hosts 9 matches incl. the July 14 semifinal</div>
 
       <div className="ui" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18, alignItems: "center" }}>
         {WC_SCOPES.map((s) => <button key={s.id} onClick={() => setScope(s.id)} style={scopeBtn(scope === s.id, "#f0b21b")}>{s.label}</button>)}
@@ -4143,11 +4146,11 @@ function WorldCupPage({ model, onUpload }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 14 }}>
         {cards.map((c) => (
-          <div key={c.label} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: "16px 18px", borderTop: `3px solid ${accent}` }}>
+          <div key={c.label} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, padding: "16px 18px", borderTop: `3px solid ${accent}` }}>
             <div className="ui" style={{ display: "flex", alignItems: "center", gap: 6, color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .3, textTransform: "uppercase" }}>
               <span style={{ color: accent }}>{c.icon}</span>{c.label}
             </div>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 27, fontWeight: 700, marginTop: 7, color: C.ink }}>{c.val}</div>
+            <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 26, fontWeight: 700, marginTop: 7, color: C.ink }}>{c.val}</div>
           </div>
         ))}
       </div>
@@ -4162,7 +4165,7 @@ function WorldCupPage({ model, onUpload }) {
       <Panel title="Demand calendar — occupancy heat & match days" style={{ marginTop: 16 }}>
         <div className="ui" style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 5 }}>
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-            <div key={d} style={{ fontSize: 10.5, fontWeight: 700, color: C.muted, textAlign: "center", textTransform: "uppercase", letterSpacing: .5, paddingBottom: 2 }}>{d}</div>
+            <div key={d} style={{ fontSize: 11, fontWeight: 700, color: C.muted, textAlign: "center", textTransform: "uppercase", letterSpacing: .5, paddingBottom: 2 }}>{d}</div>
           ))}
           {weeks.flat().map((cell, i) => {
             if (!cell) return <div key={i} />;
@@ -4197,7 +4200,7 @@ function WorldCupPage({ model, onUpload }) {
         {wc.has ? (
           <ResponsiveContainer width="100%" height={230}>
             <BarChart data={wc.byDate.map((d) => ({ label: d.date.slice(5), revenue: d.revenue, m: !!d.match }))} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={C.track} vertical={false} />
+              <CartesianGrid stroke={C.track} vertical={false} />
               <XAxis dataKey="label" tick={{ fontSize: 9, fill: C.muted }} axisLine={false} tickLine={false} interval={2} />
               <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} tickFormatter={(v) => "$" + (v / 1000).toFixed(0) + "k"} />
               <Tooltip formatter={(v) => fmtMoney(v)} contentStyle={{ borderRadius: 10, fontSize: 12 }} />
@@ -4270,17 +4273,17 @@ export default function App() {
     <div style={{ minHeight: "100vh", background: "#edeef0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Inter',system-ui,-apple-system,'Segoe UI',sans-serif" }}>
       <div style={{ background: "#fff", border: "1px solid #e2e5e9", borderRadius: 16, padding: 36, width: 360, boxShadow: "0 8px 30px rgba(20,30,50,.08)" }}>
         <div style={{ fontSize: 11, letterSpacing: 3, color: "#8ea0b8", fontWeight: 700 }}>SIDECAR HOSPITALITY</div>
-        <div style={{ fontFamily: "Georgia, serif", fontSize: 24, fontWeight: 700, color: "#1b2330", marginTop: 4, marginBottom: 18 }}>SHP Reporting Dashboard</div>
+        <div style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", fontSize: 24, fontWeight: 700, color: "#1b2330", marginTop: 4, marginBottom: 18 }}>SHP Reporting Dashboard</div>
         <input
           type="password" value={entry} autoFocus
           onChange={(e) => { setEntry(e.target.value); setBad(false); }}
           onKeyDown={(e) => e.key === "Enter" && tryUnlock()}
           placeholder="Enter password"
-          style={{ width: "100%", padding: "12px 14px", borderRadius: 10, border: `1px solid ${bad ? "#cf3a3a" : "#e2e5e9"}`, fontSize: 15, outline: "none", boxSizing: "border-box" }}
+          style={{ width: "100%", padding: "12px 14px", borderRadius: 10, border: `1px solid ${bad ? "#cf3a3a" : "#e2e5e9"}`, fontSize: 16, outline: "none", boxSizing: "border-box" }}
         />
-        {bad && <div style={{ color: "#cf3a3a", fontSize: 12.5, marginTop: 8 }}>Incorrect password.</div>}
+        {bad && <div style={{ color: "#cf3a3a", fontSize: 13, marginTop: 8 }}>Incorrect password.</div>}
         <button onClick={tryUnlock}
-          style={{ width: "100%", marginTop: 14, background: "#243244", color: "#fff", border: "none", borderRadius: 10, padding: "12px", fontSize: 15, fontWeight: 600, cursor: "pointer" }}>
+          style={{ width: "100%", marginTop: 14, background: "#243244", color: "#fff", border: "none", borderRadius: 10, padding: "12px", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>
           Unlock
         </button>
       </div>
